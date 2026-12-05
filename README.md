@@ -251,6 +251,36 @@ Python is only needed for this module, both to build it and to use it. The C++ l
 Click a header to see its functions.
 
 <details>
+<summary><b>constants.hpp</b>: Physical constants and the thermal voltage.</summary>
+
+`#include "eustass/constants.hpp"` (everything is in the header, there's no `.cpp`)
+
+| In code | Value | Unit | Meaning |
+|---|---|---|---|
+| `h` | 6.62607015e-34 | J s | Planck constant |
+| `c` | 299792458 | m/s | speed of light |
+| `q` | 1.602176634e-19 | C | electron charge |
+| `kB` | 1.380649e-23 | J/K | Boltzmann constant |
+| `m0` | 9.1093837139e-31 | kg | electron mass |
+| `eps0` | 8.8541878188e-12 | F/m | vacuum permittivity |
+| `pi` | 3.14159... | none | pi |
+| `hbar` | `h / (2 pi)` | J s | reduced Planck constant |
+| `hc_eVnm` | about 1239.84 | eV nm | $hc$, so a photon's energy in eV is `hc_eVnm / lambda_nm` |
+| `sigma_sb` | about 5.6704e-8 | W m⁻² K⁻⁴ | Stefan-Boltzmann constant |
+
+<br>
+
+The thermal voltage: the energy of heat at temperature T, as a voltage. About 25.85 mV at 300 K.
+
+<h4><code>constexpr double kT_over_q(double T);</code></h4>
+
+$$\Large V_T = \frac{k_B T}{q}$$
+
+<br><br>
+
+</details>
+
+<details>
 <summary><b>power.hpp</b>: Power from any surface.</summary>
 
 `#include "eustass/power.hpp"` (code in `src/power.cpp`)
