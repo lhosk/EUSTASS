@@ -4,21 +4,21 @@
 
 namespace eustass {
 
-// Toolbox (T.9): one Euler step for dy/dt = f(t, y), y_next = y + h f(t, y)
+// one Euler step for dy/dt = f(t, y), y_next = y + h f(t, y)
 // f = the slope dy/dt = f(t, y)
 // t = time now, y = value now (finite)
 // h = step size (> 0)
 // returns y after the step
 double euler_step(const std::function<double(double, double)>& f, double t, double y, double h);
 
-// Toolbox (T.9): one RK4 step for dy/dt = f(t, y), y_next = y + h/6 (k1 + 2 k2 + 2 k3 + k4)
+// one RK4 step for dy/dt = f(t, y), y_next = y + h/6 (k1 + 2 k2 + 2 k3 + k4)
 // f = the slope dy/dt = f(t, y)
 // t = time now, y = value now (finite)
 // h = step size (> 0)
 // returns y after the step
 double rk4_step(const std::function<double(double, double)>& f, double t, double y, double h);
 
-// Toolbox (T.10): one implicit Euler step of dc/dt = D d2c/dx2 (stable for any dt)
+// one implicit Euler step of dc/dt = D d2c/dx2 (stable for any dt)
 // c = concentration on an even grid, ends included, at least 3 points (updated in place)
 // D = diffusion coefficient (m^2/s, >= 0)
 // h = grid spacing (m, > 0)
