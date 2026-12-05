@@ -44,7 +44,7 @@ Use the compiler and CMake from MSYS2's UCRT64 for everything. Mixing them with 
    pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
    ```
 3. Add `C:\msys64\ucrt64\bin` to your PATH: search Windows for "Edit environment variables for your account", edit `Path`, and add the folder.
-4. For the Python module, install Python from [python.org](https://www.python.org/downloads/) and tick "Add python.exe to PATH". Use this Python, not one from MSYS2: the build is set up for the python.org one.
+4. For the Python module, install Python from [python.org](https://www.python.org/downloads/) and tick "Add python.exe to PATH". Use this Python, not the one that comes with MSYS2: the build is set up for the python.org one. That's why the Windows commands below start Python with `py`, which always runs the python.org one.
 5. Open a new Git Bash and check:
    ```bash
    which g++ cmake        # both should be in /c/msys64/ucrt64/bin
@@ -189,7 +189,7 @@ Python is only needed for this module, both to build it and to use it. The C++ l
 1. In a terminal in the `EUSTASS` folder, make a virtual environment and build the module in it:
 
    ```bash
-   python -m venv .venv                   # macOS and Linux: python3 -m venv .venv
+   python3 -m venv .venv                  # Windows: py -m venv .venv
    source .venv/bin/activate              # Windows Git Bash: source .venv/Scripts/activate
                                           # Windows PowerShell: .venv\Scripts\Activate.ps1
    pip install numpy

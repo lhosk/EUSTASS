@@ -35,12 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # Python 3.13, the version the README uses as its example. The newest Python is tested at the end.
-      # On Windows this is the python.org build the README points to.
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-
       # ---------- install the tools, as in the README ----------
       - name: Install the tools (Linux)
         if: runner.os == 'Linux'
@@ -71,6 +65,13 @@ jobs:
           echo '${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin' >> "$GITHUB_PATH"
           echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
 
+      # Python 3.13, the version the README uses as its example. The newest Python is tested at the end.
+      # On Windows this is the python.org build the README points to. It goes on the PATH after MSYS2,
+      # so it comes first, ahead of the Python that MSYS2's compiler brings along.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
       - name: Check the tools
         run: |
           which g++ cmake git python
@@ -81,6 +82,8 @@ jobs:
             # both have to come from MSYS2 UCRT64, not some other copy on the machine
             which g++ | grep -i ucrt64
             which cmake | grep -i ucrt64
+            # and python has to be the python.org one, not MSYS2's
+            if which python | grep -qi ucrt64; then echo "python is MSYS2's, not python.org's"; exit 1; fi
           fi
 
       # ---------- build the library ----------
