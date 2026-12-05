@@ -2,7 +2,7 @@
 
 namespace eustass {
 
-// Equation (2.1): power from any surface, P = A * G * eta * f
+// power from any surface, P = A * G * eta * f
 // area_m2, A = active area, the part covered by working cells (m^2)
 // G_W_m2, G = solar irradiance (W/m^2)
 // eta = efficiency of the surface as a fraction, 0 to 1 (unitless)

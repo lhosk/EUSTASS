@@ -8,6 +8,8 @@ A C++20 library, usable from Python too, for designing flexible solar materials:
 
 [Install](#install-the-tools) · [Build](#build) · [C++](#use-it-in-your-own-c-program) · [Python](#use-it-from-python) · [VS Code](#use-it-in-vs-code) · [Functions](#function-reference) · [License](#license)
 
+[![build](https://github.com/lhosk/EUSTASS/actions/workflows/build.yml/badge.svg)](https://github.com/lhosk/EUSTASS/actions/workflows/build.yml)
+
 </div>
 
 <br>
