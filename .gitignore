@@ -1,0 +1,21 @@
+# build output
+build/
+build-*/
+
+# compiled files
+*.o
+*.a
+*.so
+*.pyd
+*.exe
+
+# Python
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+
+# editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
