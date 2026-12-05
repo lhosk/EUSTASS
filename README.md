@@ -629,7 +629,7 @@ $$\Large \left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mat
 
 <br>
 
-Add, subtract and scale vectors, so `a + b`, `a - b` and `2.0 * a` work the way they do on paper.
+Add, subtract and scale vectors, so `a + b`, `a - b` and `2.0 * a` work like normal vector math.
 
 <h4><code>Vec3 operator+(const Vec3&amp; a, const Vec3&amp; b);</code><br><code>Vec3 operator-(const Vec3&amp; a, const Vec3&amp; b);</code><br><code>Vec3 operator*(double s, const Vec3&amp; a);</code></h4>
 
