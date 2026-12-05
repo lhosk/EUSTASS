@@ -1,0 +1,212 @@
+# Builds EUSTASS on fresh Windows, macOS and Linux machines, following the README's steps:
+# the library, the example program all three ways (copy next to the project, FetchContent, without CMake),
+# and the Python module with Python 3.13 and with the newest Python.
+# Runs on every push and pull request, except ones that only change Markdown files or the LICENSE.
+
+name: build
+
+on:
+  push:
+    paths-ignore: ['**.md', 'LICENSE']
+  pull_request:
+    paths-ignore: ['**.md', 'LICENSE']
+  workflow_dispatch:
+
+# If you push again while a run is still going, the old run stops.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Python 3.13, the version the README uses as its example. The newest Python is tested at the end.
+      # On Windows this is the python.org build the README points to.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # ---------- install the tools, as in the README ----------
+      - name: Install the tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git python3-dev python3-venv
+
+      - name: Install the tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cmake
+
+      - name: Install the tools (Windows, MSYS2 UCRT64)
+        if: runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            base-devel
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Put UCRT64 first on the PATH and use Ninja (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          echo '${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin' >> "$GITHUB_PATH"
+          echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+
+      - name: Check the tools
+        run: |
+          which g++ cmake git python
+          g++ --version
+          cmake --version
+          python --version
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # both have to come from MSYS2 UCRT64, not some other copy on the machine
+            which g++ | grep -i ucrt64
+            which cmake | grep -i ucrt64
+          fi
+
+      # ---------- build the library ----------
+      # CMAKE_DISABLE_FIND_PACKAGE_Eigen3 makes CMake download Eigen even if this machine happens to have it,
+      # the same as on a computer without it, so Eigen's headers are always in build/_deps/eigen-src.
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_DISABLE_FIND_PACKAGE_Eigen3=ON
+          cmake --build build
+          ls -l build/libeustass.a include/eustass
+          ls -l build/_deps/eigen-src/Eigen/Dense    # only there if the download ran, so this fails if it didn't
+
+      # ---------- the README's example program, all three ways ----------
+      - name: Example program, write the files
+        run: |
+          mkdir -p ../my_project
+          cat > ../my_project/main.cpp <<'EOF'
+          #include <cstdio>
+          #include "eustass/power.hpp"
+          #include "eustass/spectrum.hpp"
+
+          int main() {
+              // 10 m^2 of cells in full sun, 20% efficient, facing the sun 45.5% of the time
+              std::printf("%.0f W\n", eustass::surface_power_W(10.0, 1000.0, 0.20, 0.455));
+              // the energy of one green photon
+              std::printf("%.4f eV\n", eustass::photon_energy_eV(550.0));
+          }
+          EOF
+          cat > ../my_project/CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.20)
+          project(my_project LANGUAGES CXX)
+          set(CMAKE_CXX_STANDARD 20)
+
+          add_subdirectory(../EUSTASS eustass)
+          add_executable(my_project main.cpp)
+          target_link_libraries(my_project PRIVATE eustass)
+          EOF
+
+      - name: Example program, with CMake from a copy next to the project
+        working-directory: ../my_project
+        run: |
+          cmake -S . -B build
+          cmake --build build
+          ./build/my_project | tee out.txt
+          grep -q "910 W" out.txt
+          grep -q "2.2543 eV" out.txt
+
+      - name: Example program, with CMake straight from GitHub (FetchContent)
+        run: |
+          # The README's FetchContent lines, except it downloads this commit from this checkout
+          # instead of github.com, so it works while the repo is private and tests exactly what was pushed.
+          REPO="$PWD"
+          if [ "$RUNNER_OS" = "Windows" ]; then REPO=$(cygpath -m "$PWD"); fi
+          COMMIT=$(git rev-parse HEAD)
+          mkdir -p ../fetch_project
+          cp ../my_project/main.cpp ../fetch_project/
+          cat > ../fetch_project/CMakeLists.txt <<EOF
+          cmake_minimum_required(VERSION 3.20)
+          project(my_project LANGUAGES CXX)
+          set(CMAKE_CXX_STANDARD 20)
+
+          include(FetchContent)
+          FetchContent_Declare(eustass
+            GIT_REPOSITORY $REPO
+            GIT_TAG $COMMIT)
+          FetchContent_MakeAvailable(eustass)
+          add_executable(my_project main.cpp)
+          target_link_libraries(my_project PRIVATE eustass)
+          EOF
+          cd ../fetch_project
+          cmake -S . -B build
+          cmake --build build
+          ./build/my_project | tee out.txt
+          grep -q "910 W" out.txt
+          grep -q "2.2543 eV" out.txt
+
+      - name: Example program, without CMake
+        run: |
+          g++ -std=c++20 ../my_project/main.cpp -I include build/libeustass.a -o by_hand
+          ./by_hand | tee out.txt
+          grep -q "910 W" out.txt
+          grep -q "2.2543 eV" out.txt
+
+      - name: Without CMake, with linalg.hpp and the downloaded Eigen
+        run: |
+          cat > ../my_project/lin.cpp <<'EOF'
+          #include <cstdio>
+          #include "eustass/linalg.hpp"
+
+          int main() {
+              // 2x - y = 1, -x + 2y - z = 0, -y + 2z = 1, so x = y = z = 1
+              auto x = eustass::thomas({0, -1, -1}, {2, 2, 2}, {-1, -1, 0}, {1, 0, 1});
+              std::printf("%g %g %g\n", x[0], x[1], x[2]);
+          }
+          EOF
+          g++ -std=c++20 ../my_project/lin.cpp -I include -I build/_deps/eigen-src build/libeustass.a -o by_hand_lin
+          ./by_hand_lin | tee out.txt
+          grep -q "1 1 1" out.txt
+
+      # ---------- the Python module, with 3.13 and then the newest Python ----------
+      - name: Python module with 3.13, build and import
+        run: |
+          python -m venv .venv
+          if [ "$RUNNER_OS" = "Windows" ]; then source .venv/Scripts/activate; else source .venv/bin/activate; fi
+          python --version
+          python -c "import sys; assert sys.version_info[:2] == (3, 13), sys.version"
+          pip install numpy
+          cmake -S . -B build -DEUSTASS_PYTHON=ON
+          cmake --build build
+          ls -l build/python
+          python -c "import sys; sys.path.insert(0, 'build/python'); import eustass as eu; print(eu.photon_energy_eV(550.0), eu.surface_power_W(10.0, 1000.0, 0.20, 0.455))" | tee out.txt
+          grep -q "910.0" out.txt
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Python module with the newest Python, build and import
+        run: |
+          python -m venv .venv-newest
+          if [ "$RUNNER_OS" = "Windows" ]; then source .venv-newest/Scripts/activate; else source .venv-newest/bin/activate; fi
+          python --version
+          python -c "import sys; assert sys.version_info[:2] > (3, 13), sys.version"    # newer than the first build
+          pip install numpy
+          cmake -S . -B build-newest -DEUSTASS_PYTHON=ON
+          cmake --build build-newest
+          ls -l build-newest/python
+          python -c "import sys; sys.path.insert(0, 'build-newest/python'); import eustass as eu; print(eu.photon_energy_eV(550.0), eu.surface_power_W(10.0, 1000.0, 0.20, 0.455))" | tee out.txt
+          grep -q "910.0" out.txt
