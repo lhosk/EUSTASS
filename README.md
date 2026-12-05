@@ -629,17 +629,31 @@ $$\Large \left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mat
 
 <br>
 
+Add, subtract and scale vectors, so `a + b`, `a - b` and `2.0 * a` work the way they do on paper.
+
+<h4><code>Vec3 operator+(const Vec3&amp; a, const Vec3&amp; b);</code><br><code>Vec3 operator-(const Vec3&amp; a, const Vec3&amp; b);</code><br><code>Vec3 operator*(double s, const Vec3&amp; a);</code></h4>
+
+$$\Large \mathbf{a} \pm \mathbf{b} = \left(a_x \pm b_x,\ a_y \pm b_y,\ a_z \pm b_z\right), \qquad s\,\mathbf{a} = \left(s a_x,\ s a_y,\ s a_z\right)$$
+
+<br><br>
+
+The dot product of two vectors.
+
 <h4><code>double dot(const Vec3&amp; a, const Vec3&amp; b);</code></h4>
 
 $$\Large \mathbf{a} \cdot \mathbf{b} = a_x b_x + a_y b_y + a_z b_z$$
 
 <br><br>
 
+The cross product of two vectors.
+
 <h4><code>Vec3 cross(const Vec3&amp; a, const Vec3&amp; b);</code></h4>
 
 $$\Large \mathbf{a} \times \mathbf{b} = \left(a_y b_z - a_z b_y,\ a_z b_x - a_x b_z,\ a_x b_y - a_y b_x\right)$$
 
 <br><br>
+
+The length of a vector.
 
 <h4><code>double norm(const Vec3&amp; a);</code></h4>
 
