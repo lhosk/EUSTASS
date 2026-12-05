@@ -265,11 +265,11 @@ Click a header to see its functions.
 
 Electrical power from a surface.
 
-`double surface_power_W(double area_m2, double G_W_m2, double eta, double f);`
+<h4><code>double surface_power_W(double area_m2, double G_W_m2, double eta, double f);</code></h4>
 
-$$P = A\,G\,\eta\,f$$
+$$\Large P = A\,G\,\eta\,f$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
@@ -297,74 +297,73 @@ $$P = A\,G\,\eta\,f$$
 
 A photon's energy from its wavelength.
 
-`double photon_energy_eV(double lambda_nm);`
+<h4><code>double photon_energy_eV(double lambda_nm);</code></h4>
 
-$$E = \frac{hc}{\lambda}$$
+$$\Large E = \frac{hc}{\lambda}$$
 
-<br><br><br><br>
+<br><br><br>
 
 A photon's wavelength from its energy.
 
-`double wavelength_nm(double E_eV);`
+<h4><code>double wavelength_nm(double E_eV);</code></h4>
 
-$$\lambda = \frac{hc}{E}$$
+$$\Large \lambda = \frac{hc}{E}$$
 
-<br><br><br><br>
+<br><br><br>
 
 Photons per second per m² per nm, from the power per nm.
 
-`double photon_flux_per_nm(double P_W_m2_nm, double lambda_nm);`
+<h4><code>double photon_flux_per_nm(double P_W_m2_nm, double lambda_nm);</code></h4>
 
-$$\Phi_\lambda = \frac{P_\lambda\,\lambda}{hc}$$
+$$\Large \Phi_\lambda = \frac{P_\lambda\,\lambda}{hc}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The current if every photon gives one electron.
 
-`double photon_current_A_m2(double photons_m2_s);`
+<h4><code>double photon_current_A_m2(double photons_m2_s);</code></h4>
 
-$$J = q\,\Phi$$
+$$\Large J = q\,\Phi$$
 
-<br><br><br><br>
+<br><br><br>
 
 A sunlight table: wavelength in nm, and $P_\lambda$ in W m⁻² nm⁻¹ at each one.
 
-`struct Spectrum { std::vector<double> lam_nm; std::vector<double> P_W_m2_nm; };`
+<h4><code>struct Spectrum { std::vector&lt;double&gt; lam_nm; std::vector&lt;double&gt; P_W_m2_nm; };</code></h4>
 
-<br><br><br><br>
+<br><br><br>
 
 Reads the ASTM G173 table (`lambda_nm,am0,global,direct`, 2002 rows, 280 to 4000 nm). Column 1 = AM0 (space), 2 = global (ground, default), 3 = direct.
 
 This repo doesn't include the csv. Make it from `pvlib.spectrum.get_reference_spectra()`: one header line, then one row per wavelength in that column order.
 
-`Spectrum load_g173(const std::string& path, int column = 2);`
+<h4><code>Spectrum load_g173(const std::string&amp; path, int column = 2);</code></h4>
 
-<br><br><br><br>
+<br><br><br>
 
 All the photons in a spectrum. About 4.3056e21 photons m⁻² s⁻¹ for global.
 
-`double total_photon_flux(const Spectrum& sp);`
+<h4><code>double total_photon_flux(const Spectrum&amp; sp);</code></h4>
 
-$$\Phi_{total} = \int \frac{P_\lambda\,\lambda}{hc}\,d\lambda$$
+$$\Large \Phi_{total} = \int \frac{P_\lambda\,\lambda}{hc}\,d\lambda$$
 
-<br><br><br><br>
+<br><br><br>
 
 All the power in a spectrum. 1000.37 W/m² for global, 1347.93 for AM0, 900.14 for direct.
 
-`double total_power_W_m2(const Spectrum& sp);`
+<h4><code>double total_power_W_m2(const Spectrum&amp; sp);</code></h4>
 
-$$P_{in} = \int P_\lambda\,d\lambda$$
+$$\Large P_{in} = \int P_\lambda\,d\lambda$$
 
-<br><br><br><br>
+<br><br><br>
 
 Where the sunlight goes for one band gap. `GapSplit` is in W/m². `GapSplitNorm` is the same split as shares of $P_{in}$, adding up to 1.
 
-`struct GapSplit { double Eg_eV; double lam_g_nm; double P_in; double through; double heat; double usable; };`<br>
-`struct GapSplitNorm { double Eg_eV; double lam_g_nm; double P_in; double through_norm; double heat_norm; double usable_norm; };`
+<h4><code>struct GapSplit { double Eg_eV; double lam_g_nm; double P_in; double through; double heat; double usable; };</code><br><code>struct GapSplitNorm { double Eg_eV; double lam_g_nm; double P_in; double through_norm; double heat_norm; double usable_norm; };</code></h4>
 
-$$P_{in} = P_{through} + P_{heat} + P_{usable}$$
+$$\Large P_{in} = P_{through} + P_{heat} + P_{usable}$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
@@ -389,77 +388,77 @@ $$P_{in} = P_{through} + P_{heat} + P_{usable}$$
 
 1 - cos x without losing digits when x is tiny.
 
-`double one_minus_cos(double x);`
+<h4><code>double one_minus_cos(double x);</code></h4>
 
-$$1 - \cos x = 2\sin^2\frac{x}{2}$$
+$$\Large 1 - \cos x = 2\sin^2\frac{x}{2}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The area under a table of points. The spacing can be uneven.
 
-`double trapz(const std::vector<double>& x, const std::vector<double>& y);`
+<h4><code>double trapz(const std::vector&lt;double&gt;&amp; x, const std::vector&lt;double&gt;&amp; y);</code></h4>
 
-$$\int y\,dx \approx \sum_i (x_{i+1} - x_i)\,\frac{y_i + y_{i+1}}{2}$$
+$$\Large \int y\,dx \approx \sum_i (x_{i+1} - x_i)\,\frac{y_i + y_{i+1}}{2}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The running area up to every point, starting at 0.
 
 One pass, then `interp` gives the area up to any $x$.
 
-`std::vector<double> cumulative_trapz(const std::vector<double>& x, const std::vector<double>& y);`
+<h4><code>std::vector&lt;double&gt; cumulative_trapz(const std::vector&lt;double&gt;&amp; x, const std::vector&lt;double&gt;&amp; y);</code></h4>
 
-$$S_0 = 0, \qquad S_{i+1} = S_i + (x_{i+1} - x_i)\,\frac{y_i + y_{i+1}}{2}$$
+$$\Large S_0 = 0, \qquad S_{i+1} = S_i + (x_{i+1} - x_i)\,\frac{y_i + y_{i+1}}{2}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The area under a function you pass in. Far more accurate than `trapz`; N must be even.
 
-`double simpson(const std::function<double(double)>& f, double a, double b, int N);`
+<h4><code>double simpson(const std::function&lt;double(double)&gt;&amp; f, double a, double b, int N);</code></h4>
 
-$$\int_a^b f\,dx \approx \frac{h}{3}\left[f_0 + 4f_1 + 2f_2 + 4f_3 + \dots + 4f_{N-1} + f_N\right]$$
+$$\Large \int_a^b f\,dx \approx \frac{h}{3}\left[f_0 + 4f_1 + 2f_2 + 4f_3 + \dots + 4f_{N-1} + f_N\right]$$
 
-<br><br><br><br>
+<br><br><br>
 
 The value between two table rows, on a straight line.
 
-`double interp(double x, const std::vector<double>& xs, const std::vector<double>& ys);`
+<h4><code>double interp(double x, const std::vector&lt;double&gt;&amp; xs, const std::vector&lt;double&gt;&amp; ys);</code></h4>
 
-$$y = y_i + (y_{i+1} - y_i)\,\frac{x - x_i}{x_{i+1} - x_i}$$
+$$\Large y = y_i + (y_{i+1} - y_i)\,\frac{x - x_i}{x_{i+1} - x_i}$$
 
-<br><br><br><br>
+<br><br><br>
 
 Where a function crosses zero, found by halving a bracket.
 
-`double bisect(const std::function<double(double)>& f, double a, double b, double tol);`
+<h4><code>double bisect(const std::function&lt;double(double)&gt;&amp; f, double a, double b, double tol);</code></h4>
 
-$$m = \frac{a + b}{2}$$
+$$\Large m = \frac{a + b}{2}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The w that solves w e^w = z.
 
-`double lambert_w(double z);`
+<h4><code>double lambert_w(double z);</code></h4>
 
-$$W e^{W} = z$$
+$$\Large W e^{W} = z$$
 
-<br><br><br><br>
+<br><br><br>
 
 The top of a one-peaked function, with no slopes needed.
 
-`double golden_max(const std::function<double(double)>& f, double a, double b, double tol);`
+<h4><code>double golden_max(const std::function&lt;double(double)&gt;&amp; f, double a, double b, double tol);</code></h4>
 
-$$c = b - \varphi(b - a), \qquad d = a + \varphi(b - a), \qquad \varphi = \frac{\sqrt{5} - 1}{2}$$
+$$\Large c = b - \varphi(b - a), \qquad d = a + \varphi(b - a), \qquad \varphi = \frac{\sqrt{5} - 1}{2}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The most speedup N threads can give.
 
-`double amdahl_speedup(double p, int N);`
+<h4><code>double amdahl_speedup(double p, int N);</code></h4>
 
-$$S = \frac{1}{(1 - p) + p/N}$$
+$$\Large S = \frac{1}{(1 - p) + p/N}$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
@@ -482,27 +481,27 @@ $$S = \frac{1}{(1 - p) + p/N}$$
 
 Solves a tridiagonal system in one sweep down and one back.
 
-`std::vector<double> thomas(const std::vector<double>& a, const std::vector<double>& b, const std::vector<double>& c, const std::vector<double>& d);`
+<h4><code>std::vector&lt;double&gt; thomas(const std::vector&lt;double&gt;&amp; a, const std::vector&lt;double&gt;&amp; b, const std::vector&lt;double&gt;&amp; c, const std::vector&lt;double&gt;&amp; d);</code></h4>
 
-$$a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i$$
+$$\Large a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i$$
 
-<br><br><br><br>
+<br><br><br>
 
 Newton's method for several equations at once, with damping.
 
-`Eigen::VectorXd newton_system(const std::function<Eigen::VectorXd(const Eigen::VectorXd&)>& F, const std::function<Eigen::MatrixXd(const Eigen::VectorXd&)>& J, Eigen::VectorXd x0, double tol);`
+<h4><code>Eigen::VectorXd newton_system(const std::function&lt;Eigen::VectorXd(const Eigen::VectorXd&amp;)&gt;&amp; F, const std::function&lt;Eigen::MatrixXd(const Eigen::VectorXd&amp;)&gt;&amp; J, Eigen::VectorXd x0, double tol);</code></h4>
 
-$$J\,\Delta\mathbf{x} = -\mathbf{F}(\mathbf{x}), \qquad \mathbf{x} \leftarrow \mathbf{x} + \Delta\mathbf{x}$$
+$$\Large J\,\Delta\mathbf{x} = -\mathbf{F}(\mathbf{x}), \qquad \mathbf{x} \leftarrow \mathbf{x} + \Delta\mathbf{x}$$
 
-<br><br><br><br>
+<br><br><br>
 
 The lowest k eigenvalues of a symmetric tridiagonal matrix.
 
-`std::vector<double> lowest_eigenvalues(const std::vector<double>& diag, const std::vector<double>& off, int k);`
+<h4><code>std::vector&lt;double&gt; lowest_eigenvalues(const std::vector&lt;double&gt;&amp; diag, const std::vector&lt;double&gt;&amp; off, int k);</code></h4>
 
-$$H\boldsymbol{\psi} = E\boldsymbol{\psi}$$
+$$\Large H\boldsymbol{\psi} = E\boldsymbol{\psi}$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
@@ -526,29 +525,31 @@ $$H\boldsymbol{\psi} = E\boldsymbol{\psi}$$
 
 One Euler step of dy/dt = f(t, y).
 
-`double euler_step(const std::function<double(double, double)>& f, double t, double y, double h);`
+<h4><code>double euler_step(const std::function&lt;double(double, double)&gt;&amp; f, double t, double y, double h);</code></h4>
 
-$$y_{n+1} = y_n + h\,f(t_n, y_n)$$
+$$\Large y_{n+1} = y_n + h\,f(t_n, y_n)$$
 
-<br><br><br><br>
+<br><br><br>
 
 One RK4 step: four slopes, far more accurate than Euler.
 
-`double rk4_step(const std::function<double(double, double)>& f, double t, double y, double h);`
+<h4><code>double rk4_step(const std::function&lt;double(double, double)&gt;&amp; f, double t, double y, double h);</code></h4>
 
-$$y_{n+1} = y_n + \frac{h}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right)$$
+$$\Large y_{n+1} = y_n + \frac{h}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right)$$
 
-$$k_1 = f(t_n, y_n), \quad k_2 = f\!\left(t_n + \tfrac{h}{2}, y_n + \tfrac{h}{2}k_1\right), \quad k_3 = f\!\left(t_n + \tfrac{h}{2}, y_n + \tfrac{h}{2}k_2\right), \quad k_4 = f(t_n + h, y_n + h k_3)$$
+$$\Large k_1 = f(t_n, y_n), \quad k_2 = f\!\left(t_n + \tfrac{h}{2}, y_n + \tfrac{h}{2}k_1\right)$$
 
-<br><br><br><br>
+$$\Large k_3 = f\!\left(t_n + \tfrac{h}{2}, y_n + \tfrac{h}{2}k_2\right), \quad k_4 = f(t_n + h, y_n + h k_3)$$
+
+<br><br><br>
 
 One diffusion step that stays stable for any time step.
 
-`void implicit_diffusion_step(std::vector<double>& c, double D, double h, double dt, double c_left, double c_right);`
+<h4><code>void implicit_diffusion_step(std::vector&lt;double&gt;&amp; c, double D, double h, double dt, double c_left, double c_right);</code></h4>
 
-$$\frac{c_i^{n+1} - c_i^n}{\Delta t} = D\,\frac{c_{i-1}^{n+1} - 2c_i^{n+1} + c_{i+1}^{n+1}}{h^2}$$
+$$\Large \frac{c_i^{n+1} - c_i^n}{\Delta t} = D\,\frac{c_{i-1}^{n+1} - 2c_i^{n+1} + c_{i+1}^{n+1}}{h^2}$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
@@ -569,20 +570,19 @@ $$\frac{c_i^{n+1} - c_i^n}{\Delta t} = D\,\frac{c_{i-1}^{n+1} - 2c_i^{n+1} + c_{
 
 Estimates π with random darts, the basic Monte Carlo check.
 
-`double mc_pi(long N, std::mt19937_64& rng);`
+<h4><code>double mc_pi(long N, std::mt19937_64&amp; rng);</code></h4>
 
-$$\pi \approx 4\,\frac{\#\{x^2 + y^2 < 1\}}{N}$$
+$$\Large \pi \approx 4\,\frac{\#\{x^2 + y^2 < 1\}}{N}$$
 
-<br><br><br><br>
+<br><br><br>
 
 Fits a model's parameters to data (least squares).
 
-`using Model = std::function<double(double, const std::vector<double>&)>;`<br>
-`std::vector<double> levenberg_marquardt(const Model& model, const std::vector<double>& x, const std::vector<double>& y, std::vector<double> theta0);`
+<h4><code>using Model = std::function&lt;double(double, const std::vector&lt;double&gt;&amp;)&gt;;</code><br><code>std::vector&lt;double&gt; levenberg_marquardt(const Model&amp; model, const std::vector&lt;double&gt;&amp; x, const std::vector&lt;double&gt;&amp; y, std::vector&lt;double&gt; theta0);</code></h4>
 
-$$\left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mathbf{r} = \mathbf{y} - \text{model}(\mathbf{x}, \theta)$$
+$$\Large \left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mathbf{r} = \mathbf{y} - \text{model}(\mathbf{x}, \theta)$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
@@ -597,23 +597,23 @@ $$\left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mathbf{r} 
 
 <br>
 
-`double dot(const Vec3& a, const Vec3& b);`
+<h4><code>double dot(const Vec3&amp; a, const Vec3&amp; b);</code></h4>
 
-$$\mathbf{a} \cdot \mathbf{b} = a_x b_x + a_y b_y + a_z b_z$$
+$$\Large \mathbf{a} \cdot \mathbf{b} = a_x b_x + a_y b_y + a_z b_z$$
 
-<br><br><br><br>
+<br><br><br>
 
-`Vec3 cross(const Vec3& a, const Vec3& b);`
+<h4><code>Vec3 cross(const Vec3&amp; a, const Vec3&amp; b);</code></h4>
 
-$$\mathbf{a} \times \mathbf{b} = \left(a_y b_z - a_z b_y,\ a_z b_x - a_x b_z,\ a_x b_y - a_y b_x\right)$$
+$$\Large \mathbf{a} \times \mathbf{b} = \left(a_y b_z - a_z b_y,\ a_z b_x - a_x b_z,\ a_x b_y - a_y b_x\right)$$
 
-<br><br><br><br>
+<br><br><br>
 
-`double norm(const Vec3& a);`
+<h4><code>double norm(const Vec3&amp; a);</code></h4>
 
-$$|\mathbf{a}| = \sqrt{\mathbf{a} \cdot \mathbf{a}}$$
+$$\Large |\mathbf{a}| = \sqrt{\mathbf{a} \cdot \mathbf{a}}$$
 
-<br><br><br><br>
+<br><br><br>
 
 </details>
 
