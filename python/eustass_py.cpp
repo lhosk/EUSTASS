@@ -131,7 +131,7 @@ PYBIND11_MODULE(eustass, m) {
         .def("__sub__", [](const eustass::Vec3& a, const eustass::Vec3& b) { return a - b; })
         .def("__rmul__", [](const eustass::Vec3& a, double s) { return s * a; })
         .def("__repr__", [](const eustass::Vec3& a) {
-            return "Vec3(" + std::to_string(a.x) + ", " + std::to_string(a.y) + ", " + std::to_string(a.z) + ")"; });
+            return py::str("Vec3({!r}, {!r}, {!r})").format(a.x, a.y, a.z); });
     m.def("dot", &eustass::dot, "a"_a, "b"_a, "dot product");
     m.def("cross", &eustass::cross, "a"_a, "b"_a, "cross product");
     m.def("norm", &eustass::norm, "a"_a, "length");

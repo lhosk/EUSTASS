@@ -1,6 +1,7 @@
 #include "eustass/spectrum.hpp"
 #include "eustass/constants.hpp"
 #include "eustass/numerics.hpp"
+#include <cmath>
 #include <stdexcept>
 #include <sstream>
 #include <fstream>
@@ -8,24 +9,24 @@
 namespace eustass {
 
 double photon_energy_eV(double lambda_nm) {
-    if (!(lambda_nm > 0)) throw std::invalid_argument("lambda_nm must be positive");
+    if (!(lambda_nm > 0) || !std::isfinite(lambda_nm)) throw std::invalid_argument("lambda_nm must be positive and finite");
     return (hc_eVnm / lambda_nm);
 }
 
 double wavelength_nm(double E_eV) {
-    if (!(E_eV > 0)) throw std::invalid_argument("E_eV must be positive");
+    if (!(E_eV > 0) || !std::isfinite(E_eV)) throw std::invalid_argument("E_eV must be positive and finite");
     return (hc_eVnm / E_eV);
 }
 
 double photon_flux_per_nm(double P_W_m2_nm, double lambda_nm) {
-    if (!(P_W_m2_nm >= 0)) throw std::invalid_argument("P_W_m2_nm can't be negative");
-    if (!(lambda_nm > 0)) throw std::invalid_argument("lambda_nm must be positive");
+    if (!(P_W_m2_nm >= 0) || !std::isfinite(P_W_m2_nm)) throw std::invalid_argument("P_W_m2_nm must be finite and not negative");
+    if (!(lambda_nm > 0) || !std::isfinite(lambda_nm)) throw std::invalid_argument("lambda_nm must be positive and finite");
     double lambda_m = lambda_nm * 1e-9;
     return P_W_m2_nm * lambda_m / (h * c);
 }
 
 double photon_current_A_m2(double photons_m2_s) {
-    if (!(photons_m2_s >= 0)) throw std::invalid_argument("photons_m2_s can't be negative");
+    if (!(photons_m2_s >= 0) || !std::isfinite(photons_m2_s)) throw std::invalid_argument("photons_m2_s must be finite and not negative");
     return q * photons_m2_s;
 }
 

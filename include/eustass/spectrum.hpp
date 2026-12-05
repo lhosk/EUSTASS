@@ -5,23 +5,23 @@
 namespace eustass {
 
 // photon energy from wavelength, E = hc / lambda
-// lambda_nm = wavelength (nm)
+// lambda_nm = wavelength (nm), > 0
 // returns photon energy (eV)
 double photon_energy_eV(double lambda_nm);
 
 // wavelength from photon energy, lambda = hc / E
-// E_eV = photon energy (eV)
+// E_eV = photon energy (eV), > 0
 // returns wavelength (nm)
 double wavelength_nm(double E_eV);
 
 // photon flux from spectral irradiance, Phi_lambda = P_lambda * lambda / (h c)
-// P_W_m2_nm = P_lambda, power per nm at this wavelength (W m^-2 nm^-1)
-// lambda_nm = wavelength (nm)
+// P_W_m2_nm = P_lambda, power per nm at this wavelength (W m^-2 nm^-1), 0 or more
+// lambda_nm = wavelength (nm), > 0
 // returns photons per m^2 per second per nm
 double photon_flux_per_nm(double P_W_m2_nm, double lambda_nm);
 
 // current from a photon flux, J = q * Phi
-// photons_m2_s = photons absorbed per m^2 per second
+// photons_m2_s = photons absorbed per m^2 per second, 0 or more
 // returns current density (A/m^2), one electron per photon
 double photon_current_A_m2(double photons_m2_s);
 

@@ -1,5 +1,7 @@
 #pragma once
+#include <limits>
 #include <numbers>
+#include <stdexcept>
 
 namespace eustass {
 
@@ -19,7 +21,10 @@ inline constexpr double hbar     = h / (2 * pi);                                
 inline constexpr double hc_eVnm  = h * c / q * 1e9;                                            // hc for E (eV) = hc_eVnm / wavelength (nm), about 1239.84 (eV*nm)
 inline constexpr double sigma_sb = 2 * pi*pi*pi*pi*pi * kB*kB*kB*kB / (15.0 * h*h*h * c*c);    // Stefan-Boltzmann constant (W/(m^2*K^4))
 
-// Thermal voltage, kB T / q (V), T in K
-inline constexpr double kT_over_q(double T) { return kB * T / q; }
+// Thermal voltage, kB T / q (V), T in K, 0 or more
+inline constexpr double kT_over_q(double T) {
+    if (!(T >= 0 && T < std::numeric_limits<double>::infinity())) throw std::invalid_argument("T must be finite and not negative");
+    return kB * T / q;
+}
 
 } // namespace eustass

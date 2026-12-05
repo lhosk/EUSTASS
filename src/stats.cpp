@@ -38,6 +38,7 @@ std::vector<double> levenberg_marquardt(const Model& model, const std::vector<do
 
     Eigen::VectorXd r = residuals(theta);
     double cost = r.squaredNorm();
+    if (!std::isfinite(cost)) throw std::invalid_argument("model gives NaN or infinity at theta0");
     double lambda = 1e-3;
 
     for (int it = 0; it < 500; it++) {
