@@ -269,7 +269,7 @@ Electrical power from a surface.
 
 $$\Large P = A\,G\,\eta\,f$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
@@ -301,7 +301,7 @@ A photon's energy from its wavelength.
 
 $$\Large E = \frac{hc}{\lambda}$$
 
-<br><br><br>
+<br><br>
 
 A photon's wavelength from its energy.
 
@@ -309,7 +309,7 @@ A photon's wavelength from its energy.
 
 $$\Large \lambda = \frac{hc}{E}$$
 
-<br><br><br>
+<br><br>
 
 Photons per second per m² per nm, from the power per nm.
 
@@ -317,7 +317,7 @@ Photons per second per m² per nm, from the power per nm.
 
 $$\Large \Phi_\lambda = \frac{P_\lambda\,\lambda}{hc}$$
 
-<br><br><br>
+<br><br>
 
 The current if every photon gives one electron.
 
@@ -325,13 +325,13 @@ The current if every photon gives one electron.
 
 $$\Large J = q\,\Phi$$
 
-<br><br><br>
+<br><br>
 
 A sunlight table: wavelength in nm, and $P_\lambda$ in W m⁻² nm⁻¹ at each one.
 
 <h4><code>struct Spectrum { std::vector&lt;double&gt; lam_nm; std::vector&lt;double&gt; P_W_m2_nm; };</code></h4>
 
-<br><br><br>
+<br><br>
 
 Reads the ASTM G173 table (`lambda_nm,am0,global,direct`, 2002 rows, 280 to 4000 nm). Column 1 = AM0 (space), 2 = global (ground, default), 3 = direct.
 
@@ -339,7 +339,7 @@ This repo doesn't include the csv. Make it from `pvlib.spectrum.get_reference_sp
 
 <h4><code>Spectrum load_g173(const std::string&amp; path, int column = 2);</code></h4>
 
-<br><br><br>
+<br><br>
 
 All the photons in a spectrum. About 4.3056e21 photons m⁻² s⁻¹ for global.
 
@@ -347,7 +347,7 @@ All the photons in a spectrum. About 4.3056e21 photons m⁻² s⁻¹ for global.
 
 $$\Large \Phi_{total} = \int \frac{P_\lambda\,\lambda}{hc}\,d\lambda$$
 
-<br><br><br>
+<br><br>
 
 All the power in a spectrum. 1000.37 W/m² for global, 1347.93 for AM0, 900.14 for direct.
 
@@ -355,7 +355,7 @@ All the power in a spectrum. 1000.37 W/m² for global, 1347.93 for AM0, 900.14 f
 
 $$\Large P_{in} = \int P_\lambda\,d\lambda$$
 
-<br><br><br>
+<br><br>
 
 Where the sunlight goes for one band gap. `GapSplit` is in W/m². `GapSplitNorm` is the same split as shares of $P_{in}$, adding up to 1.
 
@@ -363,7 +363,7 @@ Where the sunlight goes for one band gap. `GapSplit` is in W/m². `GapSplitNorm`
 
 $$\Large P_{in} = P_{through} + P_{heat} + P_{usable}$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
@@ -392,7 +392,7 @@ $$\Large P_{in} = P_{through} + P_{heat} + P_{usable}$$
 
 $$\Large 1 - \cos x = 2\sin^2\frac{x}{2}$$
 
-<br><br><br>
+<br><br>
 
 The area under a table of points. The spacing can be uneven.
 
@@ -400,7 +400,7 @@ The area under a table of points. The spacing can be uneven.
 
 $$\Large \int y\,dx \approx \sum_i (x_{i+1} - x_i)\,\frac{y_i + y_{i+1}}{2}$$
 
-<br><br><br>
+<br><br>
 
 The running area up to every point, starting at 0.
 
@@ -410,7 +410,7 @@ One pass, then `interp` gives the area up to any $x$.
 
 $$\Large S_0 = 0, \qquad S_{i+1} = S_i + (x_{i+1} - x_i)\,\frac{y_i + y_{i+1}}{2}$$
 
-<br><br><br>
+<br><br>
 
 The area under a function you pass in. Far more accurate than `trapz`; N must be even.
 
@@ -418,7 +418,7 @@ The area under a function you pass in. Far more accurate than `trapz`; N must be
 
 $$\Large \int_a^b f\,dx \approx \frac{h}{3}\left[f_0 + 4f_1 + 2f_2 + 4f_3 + \dots + 4f_{N-1} + f_N\right]$$
 
-<br><br><br>
+<br><br>
 
 The value between two table rows, on a straight line.
 
@@ -426,7 +426,7 @@ The value between two table rows, on a straight line.
 
 $$\Large y = y_i + (y_{i+1} - y_i)\,\frac{x - x_i}{x_{i+1} - x_i}$$
 
-<br><br><br>
+<br><br>
 
 Where a function crosses zero, found by halving a bracket.
 
@@ -434,7 +434,7 @@ Where a function crosses zero, found by halving a bracket.
 
 $$\Large m = \frac{a + b}{2}$$
 
-<br><br><br>
+<br><br>
 
 The w that solves w e^w = z.
 
@@ -442,7 +442,7 @@ The w that solves w e^w = z.
 
 $$\Large W e^{W} = z$$
 
-<br><br><br>
+<br><br>
 
 The top of a one-peaked function, with no slopes needed.
 
@@ -450,7 +450,7 @@ The top of a one-peaked function, with no slopes needed.
 
 $$\Large c = b - \varphi(b - a), \qquad d = a + \varphi(b - a), \qquad \varphi = \frac{\sqrt{5} - 1}{2}$$
 
-<br><br><br>
+<br><br>
 
 The most speedup N threads can give.
 
@@ -458,7 +458,7 @@ The most speedup N threads can give.
 
 $$\Large S = \frac{1}{(1 - p) + p/N}$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
@@ -485,7 +485,7 @@ Solves a tridiagonal system in one sweep down and one back.
 
 $$\Large a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i$$
 
-<br><br><br>
+<br><br>
 
 Newton's method for several equations at once, with damping.
 
@@ -493,7 +493,7 @@ Newton's method for several equations at once, with damping.
 
 $$\Large J\,\Delta\mathbf{x} = -\mathbf{F}(\mathbf{x}), \qquad \mathbf{x} \leftarrow \mathbf{x} + \Delta\mathbf{x}$$
 
-<br><br><br>
+<br><br>
 
 The lowest k eigenvalues of a symmetric tridiagonal matrix.
 
@@ -501,7 +501,7 @@ The lowest k eigenvalues of a symmetric tridiagonal matrix.
 
 $$\Large H\boldsymbol{\psi} = E\boldsymbol{\psi}$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
@@ -529,7 +529,7 @@ One Euler step of dy/dt = f(t, y).
 
 $$\Large y_{n+1} = y_n + h\,f(t_n, y_n)$$
 
-<br><br><br>
+<br><br>
 
 One RK4 step: four slopes, far more accurate than Euler.
 
@@ -541,7 +541,7 @@ $$\Large k_1 = f(t_n, y_n), \quad k_2 = f\!\left(t_n + \tfrac{h}{2}, y_n + \tfra
 
 $$\Large k_3 = f\!\left(t_n + \tfrac{h}{2}, y_n + \tfrac{h}{2}k_2\right), \quad k_4 = f(t_n + h, y_n + h k_3)$$
 
-<br><br><br>
+<br><br>
 
 One diffusion step that stays stable for any time step.
 
@@ -549,7 +549,7 @@ One diffusion step that stays stable for any time step.
 
 $$\Large \frac{c_i^{n+1} - c_i^n}{\Delta t} = D\,\frac{c_{i-1}^{n+1} - 2c_i^{n+1} + c_{i+1}^{n+1}}{h^2}$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
@@ -574,7 +574,7 @@ Estimates π with random darts, the basic Monte Carlo check.
 
 $$\Large \pi \approx 4\,\frac{\#\{x^2 + y^2 < 1\}}{N}$$
 
-<br><br><br>
+<br><br>
 
 Fits a model's parameters to data (least squares).
 
@@ -582,7 +582,7 @@ Fits a model's parameters to data (least squares).
 
 $$\Large \left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mathbf{r} = \mathbf{y} - \text{model}(\mathbf{x}, \theta)$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
@@ -601,19 +601,19 @@ $$\Large \left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mat
 
 $$\Large \mathbf{a} \cdot \mathbf{b} = a_x b_x + a_y b_y + a_z b_z$$
 
-<br><br><br>
+<br><br>
 
 <h4><code>Vec3 cross(const Vec3&amp; a, const Vec3&amp; b);</code></h4>
 
 $$\Large \mathbf{a} \times \mathbf{b} = \left(a_y b_z - a_z b_y,\ a_z b_x - a_x b_z,\ a_x b_y - a_y b_x\right)$$
 
-<br><br><br>
+<br><br>
 
 <h4><code>double norm(const Vec3&amp; a);</code></h4>
 
 $$\Large |\mathbf{a}| = \sqrt{\mathbf{a} \cdot \mathbf{a}}$$
 
-<br><br><br>
+<br><br>
 
 </details>
 
