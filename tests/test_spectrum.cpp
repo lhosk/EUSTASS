@@ -44,6 +44,32 @@ TEST_CASE("photon_flux_per_nm and photon_current_A_m2") {
     CHECK_THROWS_AS(eustass::photon_current_A_m2(INFINITY), std::invalid_argument);
 }
 
+TEST_CASE("check_spectrum") {
+    // good ones pass
+    CHECK_NOTHROW(eustass::check_spectrum(eustass::load_g173(std::string(EUSTASS_DATA_DIR) + "/g173.csv")));
+    CHECK_NOTHROW(eustass::check_spectrum(eustass::Spectrum{{400, 401}, {1, 3}}));     // 2 rows is enough
+    CHECK_NOTHROW(eustass::check_spectrum(eustass::Spectrum{{400, 401}, {0, 0}}));     // no light is fine
+
+    // the columns
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 401, 402}, {1, 2}}), std::invalid_argument);  // different lengths
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 401}, {1, 2, 3}}), std::invalid_argument);    // the other way
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{}), std::invalid_argument);                         // no rows
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{500}, {1.5}}), std::invalid_argument);             // 1 row
+
+    // the wavelengths
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{401, 400, 402}, {1, 3, 1}}), std::invalid_argument);       // out of order
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 400, 402}, {1, 3, 1}}), std::invalid_argument);       // repeated
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{0, 401, 402}, {1, 3, 1}}), std::invalid_argument);         // zero
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{-400, 401, 402}, {1, 3, 1}}), std::invalid_argument);      // negative
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, NAN, 402}, {1, 3, 1}}), std::invalid_argument);       // NaN
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 401, INFINITY}, {1, 3, 1}}), std::invalid_argument);  // infinite
+
+    // the powers
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 401, 402}, {1, -3, 1}}), std::invalid_argument);      // negative
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 401, 402}, {1, NAN, 1}}), std::invalid_argument);     // NaN
+    CHECK_THROWS_AS(eustass::check_spectrum(eustass::Spectrum{{400, 401, 402}, {1, INFINITY, 1}}), std::invalid_argument);  // infinite
+}
+
 TEST_CASE("load_g173") {
     const std::string path = std::string(EUSTASS_DATA_DIR) + "/g173.csv";
 
@@ -78,10 +104,12 @@ TEST_CASE("load_g173") {
     const std::string three_cols = bad_file("eustass_three_cols.csv", header + "280,0.082,4.7309e-23\n");
     const std::string no_rows    = bad_file("eustass_no_rows.csv", header);
     const std::string a_word     = bad_file("eustass_a_word.csv", header + "280,abc,4.7309e-23,2.5361e-26\n");
+    const std::string backwards  = bad_file("eustass_backwards.csv", header + "281,1,1,1\n280,1,1,1\n");
     CHECK_THROWS_AS(eustass::load_g173(three_cols), std::invalid_argument);  // a row without 4 columns
     CHECK_THROWS_AS(eustass::load_g173(no_rows), std::invalid_argument);     // only the header
     CHECK_THROWS_AS(eustass::load_g173(a_word), std::invalid_argument);      // "abc" isn't a number
-    for (const auto& f : {three_cols, no_rows, a_word}) std::filesystem::remove(f);
+    CHECK_THROWS_AS(eustass::load_g173(backwards), std::invalid_argument);   // wavelengths going down
+    for (const auto& f : {three_cols, no_rows, a_word, backwards}) std::filesystem::remove(f);
 }
 
 TEST_CASE("total_power_W_m2") {
@@ -99,13 +127,14 @@ TEST_CASE("total_power_W_m2") {
     eustass::Spectrum dark{{400, 401, 402}, {0, 0, 0}};
     CHECK(eustass::total_power_W_m2(dark) == 0.0);
 
-    // bad input (trapz catches these)
+    // bad input (check_spectrum catches these)
     eustass::Spectrum empty{};
     eustass::Spectrum one_row{{500}, {1.5}};
     eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
     CHECK_THROWS_AS(eustass::total_power_W_m2(empty), std::invalid_argument);       // no rows
     CHECK_THROWS_AS(eustass::total_power_W_m2(one_row), std::invalid_argument);     // 1 row
     CHECK_THROWS_AS(eustass::total_power_W_m2(mismatched), std::invalid_argument);  // columns differ in length
+    CHECK_THROWS_AS(eustass::total_power_W_m2(eustass::Spectrum{{400, 401, 402}, {1, -3, 1}}), std::invalid_argument);  // negative power
 }
 
 TEST_CASE("total_photon_flux") {
@@ -137,4 +166,44 @@ TEST_CASE("total_photon_flux") {
     CHECK_THROWS_AS(eustass::total_photon_flux(negative_power), std::invalid_argument);   // power can't be negative
     CHECK_THROWS_AS(eustass::total_photon_flux(nan_power), std::invalid_argument);        // or NaN
     CHECK_THROWS_AS(eustass::total_photon_flux(zero_wavelength), std::invalid_argument);  // wavelength must be positive
+}
+
+TEST_CASE("photon_flux_above_gap") {
+    const std::string path = std::string(EUSTASS_DATA_DIR) + "/g173.csv";
+    const auto sp = eustass::load_g173(path);
+
+    // AM1.5G for silicon (1.12 eV), the best single gap (1.34 eV) and a perovskite-like gap (1.55 eV)
+    CHECK(rel_err(eustass::photon_flux_above_gap(sp, 1.12), 2.7344555269347234e21) < 1e-12);
+    CHECK(rel_err(eustass::photon_flux_above_gap(sp, 1.34), 2.1865474604811344e21) < 1e-12);
+    CHECK(rel_err(eustass::photon_flux_above_gap(sp, 1.55), 1.7016548889418143e21) < 1e-12);
+    CHECK(rel_err(eustass::photon_flux_above_gap(eustass::load_g173(path, 1), 1.34), 2.650548904982694e21) < 1e-12);   // AM0, space
+    CHECK(rel_err(eustass::photon_flux_above_gap(eustass::load_g173(path, 3), 1.34), 1.9414641097109248e21) < 1e-12);  // direct only
+
+    // hand-worked: cutoff at 401.5 nm, between the rows. Power there is halfway from 3 to 1, so 2.
+    // In units of 1e-9 / (h c) the points are 1*400, 3*401 and 2*401.5:
+    // (400 + 1203)/2 * 1 + (1203 + 803)/2 * 0.5 = 801.5 + 501.5 = 1303
+    eustass::Spectrum small{{400, 401, 402}, {1, 3, 1}};
+    CHECK(rel_err(eustass::photon_flux_above_gap(small, eustass::hc_eVnm / 401.5), 1303e-9 / (eustass::h * eustass::c)) < 1e-12);
+
+    // cutoff right on a row (401 nm): just the first slice, (400 + 1203)/2 = 801.5
+    CHECK(rel_err(eustass::photon_flux_above_gap(small, eustass::hc_eVnm / 401.0), 801.5e-9 / (eustass::h * eustass::c)) < 1e-12);
+
+    // the two ends: a tiny gap absorbs everything, a huge one nothing
+    CHECK(eustass::photon_flux_above_gap(sp, 0.2) == eustass::total_photon_flux(sp));  // cutoff past 4000 nm
+    CHECK(eustass::photon_flux_above_gap(sp, 5.0) == 0.0);                             // cutoff before 280 nm
+
+    // a bigger gap never absorbs more
+    CHECK(eustass::photon_flux_above_gap(sp, 1.55) < eustass::photon_flux_above_gap(sp, 1.34));
+
+    // no light gives no photons
+    eustass::Spectrum dark{{400, 401, 402}, {0, 0, 0}};
+    CHECK(eustass::photon_flux_above_gap(dark, 3.09) == 0.0);
+
+    // bad input
+    CHECK_THROWS_AS(eustass::photon_flux_above_gap(sp, 0.0), std::invalid_argument);       // Eg_eV = 0
+    CHECK_THROWS_AS(eustass::photon_flux_above_gap(sp, -1.34), std::invalid_argument);     // Eg_eV negative
+    CHECK_THROWS_AS(eustass::photon_flux_above_gap(sp, NAN), std::invalid_argument);       // Eg_eV NaN
+    CHECK_THROWS_AS(eustass::photon_flux_above_gap(sp, INFINITY), std::invalid_argument);  // Eg_eV infinite
+    eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
+    CHECK_THROWS_AS(eustass::photon_flux_above_gap(mismatched, 1.34), std::invalid_argument);  // bad spectrum
 }

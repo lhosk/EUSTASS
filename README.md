@@ -378,6 +378,12 @@ A sunlight table: wavelength in nm, and $P_\lambda$ in W m⁻² nm⁻¹ at each 
 
 <br><br>
 
+Checks a spectrum is usable: both columns the same length, at least 2 rows, wavelengths positive and increasing with no repeats, and powers that aren't negative. It throws naming the problem. Every function that takes a `Spectrum` runs it first, and you can call it yourself on one you made.
+
+<h4><code>void check_spectrum(const Spectrum&amp; sp);</code></h4>
+
+<br><br>
+
 Reads the ASTM G173 table (`lambda_nm,am0,global,direct`, 2002 rows, 280 to 4000 nm). Column 1 = AM0 (space), 2 = global (ground, default), 3 = direct.
 
 The table is in `data/g173.csv`, and `data/make_g173.py` remakes it from `pvlib.spectrum.get_reference_spectra()`: one header line, then one row per wavelength in that column order.
@@ -391,6 +397,14 @@ All the photons in a spectrum. About 4.3056e21 photons m⁻² s⁻¹ for global.
 <h4><code>double total_photon_flux(const Spectrum&amp; sp);</code></h4>
 
 $$\Large \Phi_{total} = \int \frac{P_\lambda\,\lambda}{hc}\,d\lambda$$
+
+<br><br>
+
+Photons per second hitting each m² that have enough energy to be absorbed by a band gap of `Eg_eV`: everything shorter than the cutoff $\lambda_g = hc/E_g$. About 2.1865e21 photons m⁻² s⁻¹ for global sunlight and 1.34 eV.
+
+<h4><code>double photon_flux_above_gap(const Spectrum&amp; sp, double Eg_eV);</code></h4>
+
+$$\Large \Phi_\text{above} = \int_0^{\lambda_g} \frac{P_\lambda\,\lambda}{hc}\, d\lambda$$
 
 <br><br>
 
