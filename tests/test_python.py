@@ -78,10 +78,14 @@ ok(len(sp) == 2002 and isinstance(sp.lam_nm, np.ndarray) and isinstance(sp.P_W_m
 close([sp.lam_nm[0], sp.lam_nm[-1], sp.P_W_m2_nm[340]], [280.0, 4000.0, 1.5451])
 close(eu.total_power_W_m2(sp), 1000.37066, 1e-7)
 close(eu.total_photon_flux(sp=sp), 4.30557129278e21, 1e-9)
+close(eu.photon_flux_above_gap(sp=sp, Eg_eV=1.34), 2.1865474604811344e21)
+bad(eu.photon_flux_above_gap, sp, 0.0)
 close(eu.total_power_W_m2(sp=eu.load_g173(path=DATA, column=1)), 1347.93432, 1e-7)
 small = eu.Spectrum(lam_nm=[400.0, 401.0, 402.0], P_W_m2_nm=[1.0, 3.0, 1.0])
 close(eu.total_power_W_m2(small), 4.0)
 bad(eu.load_g173, DATA, 4)
+ok(eu.check_spectrum(sp=small) is None, "a good spectrum passes check_spectrum")
+bad(eu.check_spectrum, eu.Spectrum([400.0, 401.0, 402.0], [1.0, 2.0]))
 bad(eu.load_g173, "no_such_file.csv")
 gs = eu.GapSplit()
 gs.heat = 2.5
@@ -143,7 +147,8 @@ names = {
     "kT_over_q": ["T"], "surface_power_W": ["area_m2", "G_W_m2", "eta", "f"],
     "photon_energy_eV": ["lambda_nm"], "wavelength_nm": ["E_eV"], "photon_flux_per_nm": ["P_W_m2_nm", "lambda_nm"],
     "photon_current_A_m2": ["photons_m2_s"], "load_g173": ["path", "column"], "total_power_W_m2": ["sp"],
-    "total_photon_flux": ["sp"], "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
+    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "photon_flux_above_gap": ["sp", "Eg_eV"],
+    "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
     "simpson": ["f", "a", "b", "N"], "interp": ["x", "xs", "ys"], "bisect": ["f", "a", "b", "tol"], "lambert_w": ["z"],
     "golden_max": ["f", "a", "b", "tol"], "amdahl_speedup": ["p", "N"], "thomas": ["a", "b", "c", "d"],
     "newton_system": ["F", "J", "x0", "tol"], "lowest_eigenvalues": ["diag", "off", "k"],

@@ -30,6 +30,16 @@ double photon_current_A_m2(double photons_m2_s) {
     return q * photons_m2_s;
 }
 
+void check_spectrum(const Spectrum& sp) {
+    if (sp.lam_nm.size() != sp.P_W_m2_nm.size()) throw std::invalid_argument("lam_nm and P_W_m2_nm must be the same length");
+    if (sp.lam_nm.size() < 2) throw std::invalid_argument("a spectrum needs at least 2 rows");
+    for (std::size_t i = 0; i < sp.lam_nm.size(); i++) {
+        if (!(sp.lam_nm[i] > 0) || !std::isfinite(sp.lam_nm[i])) throw std::invalid_argument("lam_nm must be positive and finite");
+        if (!(sp.P_W_m2_nm[i] >= 0) || !std::isfinite(sp.P_W_m2_nm[i])) throw std::invalid_argument("P_W_m2_nm must be finite and not negative");
+        if (i > 0 && !(sp.lam_nm[i] > sp.lam_nm[i - 1])) throw std::invalid_argument("lam_nm must be increasing, with no repeats");
+    }
+}
+
 Spectrum load_g173(const std::string& path, int column) {
     if (column < 1 || column > 3) throw std::invalid_argument("column must be 1 (AM0), 2 (global) or 3 (direct)");
 
@@ -54,19 +64,41 @@ Spectrum load_g173(const std::string& path, int column) {
     }
 
     if (sp.lam_nm.empty()) throw std::invalid_argument("no data rows in " + path);
+    check_spectrum(sp);
     return sp;
 }
 
 double total_power_W_m2(const Spectrum& sp) {
-    return trapz(sp.lam_nm, sp.P_W_m2_nm);          // trapz checks the input
+    check_spectrum(sp);
+    return trapz(sp.lam_nm, sp.P_W_m2_nm);
 }
 
 double total_photon_flux(const Spectrum& sp) {
-    if (sp.P_W_m2_nm.size() != sp.lam_nm.size()) throw std::invalid_argument("lam_nm and P_W_m2_nm must be the same length");
+    check_spectrum(sp);
     std::vector<double> Phi(sp.lam_nm.size());
     for (std::size_t i = 0; i < sp.lam_nm.size(); i++)
         Phi[i] = photon_flux_per_nm(sp.P_W_m2_nm[i], sp.lam_nm[i]);
     return trapz(sp.lam_nm, Phi);
+}
+
+double photon_flux_above_gap(const Spectrum& sp, double Eg_eV) {
+    check_spectrum(sp);
+    if (!(Eg_eV > 0) || !std::isfinite(Eg_eV)) throw std::invalid_argument("Eg_eV must be positive and finite");
+
+    double lam_g = wavelength_nm(Eg_eV);
+    if (lam_g >= sp.lam_nm.back()) return total_photon_flux(sp);
+    if (lam_g <= sp.lam_nm.front()) return 0.0;
+
+    std::vector<double> lam, Phi;
+    for (std::size_t i = 0; i < sp.lam_nm.size() && sp.lam_nm[i] < lam_g; i++) {
+        lam.push_back(sp.lam_nm[i]);
+        Phi.push_back(photon_flux_per_nm(sp.P_W_m2_nm[i], sp.lam_nm[i]));
+    }
+
+    double P_g = interp(lam_g, sp.lam_nm, sp.P_W_m2_nm);
+    lam.push_back(lam_g);
+    Phi.push_back(photon_flux_per_nm(P_g, lam_g));
+    return (trapz(lam, Phi));
 }
 
 }

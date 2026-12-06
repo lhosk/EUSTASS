@@ -31,6 +31,12 @@ struct Spectrum {
     std::vector<double> P_W_m2_nm; // P_lambda at that wavelength (W m^-2 nm^-1)
 };
 
+// checks a spectrum is usable, and throws std::invalid_argument naming the problem if not:
+// both columns the same length, at least 2 rows, wavelengths positive, finite and increasing
+// with no repeats, powers finite and not negative. Every function that takes a Spectrum calls it.
+// sp = the spectrum
+void check_spectrum(const Spectrum& sp);
+
 // where the sunlight goes for one band gap, in W/m^2
 // through + heat + usable = P_in
 struct GapSplit {
@@ -68,5 +74,12 @@ double total_power_W_m2(const Spectrum& sp);
 // sp = the spectrum
 // returns photons per m^2 per second (m^-2 s^-1)
 double total_photon_flux(const Spectrum& sp);
+
+// photon flux above the band gap, Phi_above = integral from 0 to lambda_g of Phi_lambda dlambda
+// where lambda_g = hc / Eg is the cutoff: only photons shorter than it can be absorbed
+// sp = the spectrum
+// Eg_eV = band gap (eV), > 0
+// returns photons per m^2 per second that can be absorbed (m^-2 s^-1)
+double photon_flux_above_gap(const Spectrum& sp, double Eg_eV);
 
 }

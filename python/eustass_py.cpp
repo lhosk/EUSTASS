@@ -60,6 +60,10 @@ PYBIND11_MODULE(eustass, m) {
         .def_property("P_W_m2_nm", [](const eustass::Spectrum& s) { return to_numpy(s.P_W_m2_nm); },
                                    [](eustass::Spectrum& s, std::vector<double> v) { s.P_W_m2_nm = std::move(v); })
         .def("__len__", [](const eustass::Spectrum& s) { return s.lam_nm.size(); });
+    m.def("photon_flux_above_gap", &eustass::photon_flux_above_gap, "sp"_a, "Eg_eV"_a,
+          "photons per m^2 per second that a band gap of Eg_eV can absorb (m^-2 s^-1)");
+    m.def("check_spectrum", &eustass::check_spectrum, "sp"_a,
+          "checks a spectrum is usable; raises ValueError naming the problem if not");
 
     py::class_<eustass::GapSplit>(m, "GapSplit", "where the sunlight goes for one gap, in W/m^2")
         .def(py::init<>())
