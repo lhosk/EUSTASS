@@ -1,6 +1,6 @@
-# Builds EUSTASS on fresh Windows, macOS and Linux machines, following the README's steps:
-# the library, the example program all three ways (copy next to the project, FetchContent, without CMake),
-# and the Python module with Python 3.13 and with the newest Python.
+# Builds EUSTASS on fresh Windows, macOS and Linux machines and runs its tests, following the README's steps:
+# the library and its tests, the example program all three ways (copy next to the project, FetchContent,
+# without CMake), and the Python module and its tests with Python 3.13 and with the newest Python.
 # Runs on every push and pull request, except ones that only change Markdown files or the LICENSE.
 
 name: build
@@ -91,10 +91,13 @@ jobs:
       # the same as on a computer without it, so Eigen's headers are always in build/_deps/eigen-src.
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_DISABLE_FIND_PACKAGE_Eigen3=ON
+          cmake -S . -B build -DCMAKE_DISABLE_FIND_PACKAGE_Eigen3=ON -DEUSTASS_TESTS=ON
           cmake --build build
           ls -l build/libeustass.a include/eustass
           ls -l build/_deps/eigen-src/Eigen/Dense    # only there if the download ran, so this fails if it didn't
+
+      - name: Run the tests
+        run: ./build/eustass_tests
 
       # ---------- the README's example program, all three ways ----------
       - name: Example program, write the files
@@ -184,7 +187,7 @@ jobs:
           grep -q "1 1 1" out.txt
 
       # ---------- the Python module, with 3.13 and then the newest Python ----------
-      - name: Python module with 3.13, build and import
+      - name: Python module with 3.13, build, import and test
         run: |
           python -m venv .venv
           if [ "$RUNNER_OS" = "Windows" ]; then source .venv/Scripts/activate; else source .venv/bin/activate; fi
@@ -196,12 +199,13 @@ jobs:
           ls -l build/python
           python -c "import sys; sys.path.insert(0, 'build/python'); import eustass as eu; print(eu.photon_energy_eV(550.0), eu.surface_power_W(10.0, 1000.0, 0.20, 0.455))" | tee out.txt
           grep -q "910.0" out.txt
+          python tests/test_python.py build/python
 
       - uses: actions/setup-python@v6
         with:
           python-version: '3.x'
 
-      - name: Python module with the newest Python, build and import
+      - name: Python module with the newest Python, build, import and test
         run: |
           python -m venv .venv-newest
           if [ "$RUNNER_OS" = "Windows" ]; then source .venv-newest/Scripts/activate; else source .venv-newest/bin/activate; fi
@@ -213,3 +217,4 @@ jobs:
           ls -l build-newest/python
           python -c "import sys; sys.path.insert(0, 'build-newest/python'); import eustass as eu; print(eu.photon_energy_eV(550.0), eu.surface_power_W(10.0, 1000.0, 0.20, 0.455))" | tee out.txt
           grep -q "910.0" out.txt
+          python tests/test_python.py build-newest/python

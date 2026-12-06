@@ -6,7 +6,7 @@
 
 A C++20 library, usable from Python too, for designing flexible solar materials: from how much sunlight reaches a surface, to how a cell turns it into power, to how the material bends and ages.
 
-[Install](#install-the-tools) · [Build](#build) · [C++](#use-it-in-your-own-c-program) · [Python](#use-it-from-python) · [VS Code](#use-it-in-vs-code) · [Functions](#function-reference) · [License](#license)
+[Install](#install-the-tools) · [Build](#build) · [Tests](#run-the-tests) · [C++](#use-it-in-your-own-c-program) · [Python](#use-it-from-python) · [VS Code](#use-it-in-vs-code) · [Functions](#function-reference) · [License](#license)
 
 [![build](https://github.com/lhosk/EUSTASS/actions/workflows/build.yml/badge.svg)](https://github.com/lhosk/EUSTASS/actions/workflows/build.yml)
 
@@ -95,8 +95,21 @@ The first command sets up the build. It looks for Eigen 3.4, the linear algebra 
 | `build/libeustass.a` | The compiled library. Same name on Windows, macOS and Linux with the compilers above |
 | `include/eustass/` | The headers. They stay where they are; nothing gets copied |
 | `build/python/` | The Python module, if you build it (see [Use it from Python](#use-it-from-python)) |
+| `build/eustass_tests` | The tests, if you build them (see [Run the tests](#run-the-tests)) |
 
 The Python module's file name includes your Python version and system. For Python 3.13 it's `eustass.cp313-win_amd64.pyd` on Windows, `eustass.cpython-313-darwin.so` on macOS, and `eustass.cpython-313-x86_64-linux-gnu.so` on Linux.
+
+### Run the tests
+
+The tests check every function: the right answers, and an error for each kind of bad input. The first run needs internet, since CMake downloads doctest, the small library the tests use.
+
+```bash
+cmake -S . -B build -DEUSTASS_TESTS=ON       # Windows: add -G Ninja
+cmake --build build
+./build/eustass_tests
+```
+
+It ends with `Status: SUCCESS!` when everything passes. To test the Python module too, build it (see [Use it from Python](#use-it-from-python)), then run `python tests/test_python.py` from the `EUSTASS` folder. GitHub runs all of this on Windows, macOS and Linux after every push.
 
 <br>
 
@@ -367,7 +380,7 @@ A sunlight table: wavelength in nm, and $P_\lambda$ in W m⁻² nm⁻¹ at each 
 
 Reads the ASTM G173 table (`lambda_nm,am0,global,direct`, 2002 rows, 280 to 4000 nm). Column 1 = AM0 (space), 2 = global (ground, default), 3 = direct.
 
-This repo doesn't include the csv. Make it from `pvlib.spectrum.get_reference_spectra()`: one header line, then one row per wavelength in that column order.
+The table is in `data/g173.csv`, and `data/make_g173.py` remakes it from `pvlib.spectrum.get_reference_spectra()`: one header line, then one row per wavelength in that column order.
 
 <h4><code>Spectrum load_g173(const std::string&amp; path, int column = 2);</code></h4>
 

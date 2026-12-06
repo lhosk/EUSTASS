@@ -76,3 +76,22 @@ if(EUSTASS_PYTHON)
     target_link_options(eustass_python PRIVATE -static)          # bundle the C++ runtime into the module
   endif()
 endif()
+
+# ---------- TESTS: every .cpp in tests/ goes into one test program (off unless asked for) ----------
+option(EUSTASS_TESTS "Build the tests (build/eustass_tests)" OFF)
+if(EUSTASS_TESTS)
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)             # lets doctest 2.4.11 (asks for CMake 3.0) build with CMake 4
+  FetchContent_Declare(doctest
+    GIT_REPOSITORY https://github.com/doctest/doctest.git
+    GIT_TAG v2.4.11
+    GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(doctest)
+
+  file(GLOB EUSTASS_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
+  add_executable(eustass_tests ${EUSTASS_TEST_SOURCES})
+  target_link_libraries(eustass_tests PRIVATE eustass doctest::doctest)
+  target_compile_definitions(eustass_tests PRIVATE EUSTASS_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")  # finds data/ from anywhere
+  set_target_properties(eustass_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})          # lands in build/
+  enable_testing()
+  add_test(NAME eustass_tests COMMAND eustass_tests)
+endif()
