@@ -207,3 +207,69 @@ TEST_CASE("photon_flux_above_gap") {
     eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
     CHECK_THROWS_AS(eustass::photon_flux_above_gap(mismatched, 1.34), std::invalid_argument);  // bad spectrum
 }
+
+TEST_CASE("power_split") {
+    const std::string path = std::string(EUSTASS_DATA_DIR) + "/g173.csv";
+    const auto sp = eustass::load_g173(path);
+
+    // AM1.5G at 1.34 eV, every field
+    auto s = eustass::power_split(sp, 1.34);
+    CHECK(s.Eg_eV == 1.34);
+    CHECK(rel_err(s.lam_g_nm, 925.2552121880616) < 1e-12);
+    CHECK(rel_err(s.P_in, 1000.3706555734398) < 1e-12);
+    CHECK(rel_err(s.through, 299.17879014662117) < 1e-12);
+    CHECK(rel_err(s.heat, 231.75834188462039) < 1e-12);
+    CHECK(rel_err(s.usable, 469.4335235421982) < 1e-12);
+
+    // silicon, AM0 and direct
+    auto si = eustass::power_split(sp, 1.12);
+    CHECK(rel_err(si.through, 192.52163213122469) < 1e-12);
+    CHECK(rel_err(si.heat, 317.16797922191421) < 1e-12);
+    CHECK(rel_err(si.usable, 490.68104422030086) < 1e-12);
+    auto am0 = eustass::power_split(eustass::load_g173(path, 1), 1.34);
+    CHECK(rel_err(am0.usable, 569.05076806023283) < 1e-12);
+    auto direct = eustass::power_split(eustass::load_g173(path, 3), 1.34);
+    CHECK(rel_err(direct.usable, 416.81616993201317) < 1e-12);
+
+    // the three parts add back up to P_in, and usable matches the photon count
+    CHECK(rel_err(s.through + s.heat + s.usable, s.P_in) < 1e-12);
+    CHECK(rel_err(s.usable, 1.34 * eustass::q * eustass::photon_flux_above_gap(sp, 1.34)) < 1e-12);
+
+    // hand-worked: cutoff at 401.5 nm, power there is 2
+    // P_in = (1+3)/2 + (3+1)/2 = 4, absorbed = (1+3)/2 * 1 + (3+2)/2 * 0.5 = 3.25, so through = 0.75
+    // usable = Eg * 1303e-9 / (h c) with Eg = hc / 401.5 nm, which is 1303 / 401.5
+    eustass::Spectrum small{{400, 401, 402}, {1, 3, 1}};
+    auto h = eustass::power_split(small, eustass::hc_eVnm / 401.5);
+    CHECK(rel_err(h.P_in, 4.0) < 1e-12);
+    CHECK(rel_err(h.through, 0.75) < 1e-12);
+    CHECK(rel_err(h.usable, 1303.0 / 401.5) < 1e-12);
+    CHECK(rel_err(h.heat, 3.25 - 1303.0 / 401.5) < 1e-9);
+
+    // the two ends: a tiny gap absorbs everything, a huge one nothing
+    auto tiny = eustass::power_split(sp, 0.2);
+    CHECK(tiny.through == 0.0);
+    CHECK(rel_err(tiny.heat + tiny.usable, tiny.P_in) < 1e-12);
+    auto huge = eustass::power_split(sp, 5.0);
+    CHECK(huge.through == huge.P_in);
+    CHECK(huge.heat == 0.0);
+    CHECK(huge.usable == 0.0);
+
+    // a bigger gap lets more through
+    CHECK(eustass::power_split(sp, 1.55).through > s.through);
+
+    // no light gives zeros
+    eustass::Spectrum dark{{400, 401, 402}, {0, 0, 0}};
+    auto d = eustass::power_split(dark, 3.09);
+    CHECK(d.P_in == 0.0);
+    CHECK(d.through == 0.0);
+    CHECK(d.heat == 0.0);
+    CHECK(d.usable == 0.0);
+
+    // bad input
+    CHECK_THROWS_AS(eustass::power_split(sp, 0.0), std::invalid_argument);       // Eg_eV = 0
+    CHECK_THROWS_AS(eustass::power_split(sp, -1.34), std::invalid_argument);     // Eg_eV negative
+    CHECK_THROWS_AS(eustass::power_split(sp, NAN), std::invalid_argument);       // Eg_eV NaN
+    CHECK_THROWS_AS(eustass::power_split(sp, INFINITY), std::invalid_argument);  // Eg_eV infinite
+    eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
+    CHECK_THROWS_AS(eustass::power_split(mismatched, 1.34), std::invalid_argument);  // bad spectrum
+}

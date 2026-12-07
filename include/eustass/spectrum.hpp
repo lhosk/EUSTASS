@@ -82,4 +82,13 @@ double total_photon_flux(const Spectrum& sp);
 // returns photons per m^2 per second that can be absorbed (m^-2 s^-1)
 double photon_flux_above_gap(const Spectrum& sp, double Eg_eV);
 
+// where the sunlight goes for one band gap
+// P_absorbed = integral from 0 to lambda_g of P_lambda dlambda
+// usable = Eg * Phi_above, the photons above the gap each keep Eg
+// through = P_in - P_absorbed, heat = P_absorbed - usable
+// sp = the spectrum
+// Eg_eV = band gap (eV), > 0
+// returns a GapSplit with Eg_eV, lam_g_nm, P_in, through, heat, usable (W/m^2)
+GapSplit power_split(const Spectrum& sp, double Eg_eV);
+
 }

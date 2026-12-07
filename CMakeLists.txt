@@ -66,11 +66,15 @@ if(EUSTASS_PYTHON)
   FetchContent_MakeAvailable(pybind11)
 
   set_target_properties(eustass PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  pybind11_add_module(eustass_python python/eustass_py.cpp)
+  file(GLOB EUSTASS_PY_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/python/*.cpp)  # eustass_py.cpp + one py_ file per header
+  pybind11_add_module(eustass_python ${EUSTASS_PY_SOURCES})
   target_link_libraries(eustass_python PRIVATE eustass)
   set_target_properties(eustass_python PROPERTIES
     OUTPUT_NAME eustass                                       # so Python sees "import eustass"
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/python)      # lands in build/python/
+  if(MSVC)
+    target_compile_options(eustass_python PRIVATE /utf-8)      # the hover notes use symbols like λ and ∫
+  endif()
   if(MINGW)
     target_compile_definitions(eustass_python PRIVATE MS_WIN64)  # python.org headers expect this on 64-bit
     target_link_options(eustass_python PRIVATE -static)          # bundle the C++ runtime into the module

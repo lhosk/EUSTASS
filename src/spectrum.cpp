@@ -2,6 +2,7 @@
 #include "eustass/constants.hpp"
 #include "eustass/numerics.hpp"
 #include <cmath>
+#include <vector>
 #include <stdexcept>
 #include <sstream>
 #include <fstream>
@@ -81,24 +82,50 @@ double total_photon_flux(const Spectrum& sp) {
     return trapz(sp.lam_nm, Phi);
 }
 
+namespace {
+
+double integrate_to_cutoff(const Spectrum& sp, double lam_g, bool photons) {
+    if (lam_g <= sp.lam_nm.front()) return 0.0;
+
+    auto value = [photons](double P, double lam) { return photons ? photon_flux_per_nm(P, lam) : P; };
+
+    std::vector<double> lam, y;
+    for (std::size_t i = 0; i < sp.lam_nm.size() && sp.lam_nm[i] < lam_g; i++) {
+        lam.push_back(sp.lam_nm[i]);
+        y.push_back(value(sp.P_W_m2_nm[i], sp.lam_nm[i]));
+    }
+
+    if (lam_g <= sp.lam_nm.back()) {
+        lam.push_back(lam_g);
+        y.push_back(value(interp(lam_g, sp.lam_nm, sp.P_W_m2_nm), lam_g));
+    }
+
+    return trapz(lam, y);
+}
+
+}
+
 double photon_flux_above_gap(const Spectrum& sp, double Eg_eV) {
     check_spectrum(sp);
     if (!(Eg_eV > 0) || !std::isfinite(Eg_eV)) throw std::invalid_argument("Eg_eV must be positive and finite");
+    return integrate_to_cutoff(sp, wavelength_nm(Eg_eV), true);
+}
 
-    double lam_g = wavelength_nm(Eg_eV);
-    if (lam_g >= sp.lam_nm.back()) return total_photon_flux(sp);
-    if (lam_g <= sp.lam_nm.front()) return 0.0;
+GapSplit power_split(const Spectrum& sp, double Eg_eV) {
+    check_spectrum(sp);
+    if (!(Eg_eV > 0) || !std::isfinite(Eg_eV)) throw std::invalid_argument("Eg_eV must be positive and finite");
 
-    std::vector<double> lam, Phi;
-    for (std::size_t i = 0; i < sp.lam_nm.size() && sp.lam_nm[i] < lam_g; i++) {
-        lam.push_back(sp.lam_nm[i]);
-        Phi.push_back(photon_flux_per_nm(sp.P_W_m2_nm[i], sp.lam_nm[i]));
-    }
+    double lam_g_nm = wavelength_nm(Eg_eV);
+    double P_in = total_power_W_m2(sp);
 
-    double P_g = interp(lam_g, sp.lam_nm, sp.P_W_m2_nm);
-    lam.push_back(lam_g);
-    Phi.push_back(photon_flux_per_nm(P_g, lam_g));
-    return (trapz(lam, Phi));
+    double phi_above = integrate_to_cutoff(sp, lam_g_nm, true);
+    double absorbed = integrate_to_cutoff(sp, lam_g_nm, false);
+
+    double usable = Eg_eV * q * phi_above;
+    double heat = absorbed - usable;
+    double through = P_in - absorbed;
+
+    return GapSplit{Eg_eV, lam_g_nm, P_in, through, heat, usable};
 }
 
 }

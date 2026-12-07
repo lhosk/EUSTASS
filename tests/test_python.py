@@ -1,9 +1,11 @@
 # Tests for the Python module: every function once from Python, called with its
-# argument names, so a mistake in python/eustass_py.cpp (a wrong name, argument or
+# argument names, so a mistake in python/ (a wrong name, argument or
 # return) shows up here. Build the module first (see the README), then, from EUSTASS/:
 #   python tests/test_python.py               uses the module in build/python/
 #   python tests/test_python.py other/folder  uses the module in other/folder/
+import doctest
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -80,6 +82,9 @@ close(eu.total_power_W_m2(sp), 1000.37066, 1e-7)
 close(eu.total_photon_flux(sp=sp), 4.30557129278e21, 1e-9)
 close(eu.photon_flux_above_gap(sp=sp, Eg_eV=1.34), 2.1865474604811344e21)
 bad(eu.photon_flux_above_gap, sp, 0.0)
+s = eu.power_split(sp=sp, Eg_eV=1.34)
+close([s.through, s.heat, s.usable], [299.17879014662117, 231.75834188462039, 469.4335235421982])
+bad(eu.power_split, sp, 0.0)
 close(eu.total_power_W_m2(sp=eu.load_g173(path=DATA, column=1)), 1347.93432, 1e-7)
 small = eu.Spectrum(lam_nm=[400.0, 401.0, 402.0], P_W_m2_nm=[1.0, 3.0, 1.0])
 close(eu.total_power_W_m2(small), 4.0)
@@ -147,8 +152,7 @@ names = {
     "kT_over_q": ["T"], "surface_power_W": ["area_m2", "G_W_m2", "eta", "f"],
     "photon_energy_eV": ["lambda_nm"], "wavelength_nm": ["E_eV"], "photon_flux_per_nm": ["P_W_m2_nm", "lambda_nm"],
     "photon_current_A_m2": ["photons_m2_s"], "load_g173": ["path", "column"], "total_power_W_m2": ["sp"],
-    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "photon_flux_above_gap": ["sp", "Eg_eV"],
-    "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
+    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "photon_flux_above_gap": ["sp", "Eg_eV"], "power_split": ["sp", "Eg_eV"], "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
     "simpson": ["f", "a", "b", "N"], "interp": ["x", "xs", "ys"], "bisect": ["f", "a", "b", "tol"], "lambert_w": ["z"],
     "golden_max": ["f", "a", "b", "tol"], "amdahl_speedup": ["p", "N"], "thomas": ["a", "b", "c", "d"],
     "newton_system": ["F", "J", "x0", "tol"], "lowest_eigenvalues": ["diag", "off", "k"],
@@ -160,5 +164,16 @@ for fn, want in names.items():
     first_line = getattr(eu, fn).__doc__.splitlines()[0]
     got = re.findall(r"(?:^|, )(\w+): ", first_line[first_line.index("(") + 1:first_line.rindex(")")])
     ok(got == want, f"{fn} takes {got}, the header says {want}")
+
+# every function's notes (what editors show on hover) have Parameters and Returns,
+# and every example in them gives what it says
+for fn in names:
+    doc = getattr(eu, fn).__doc__
+    ok("Parameters" in doc and "Returns" in doc and ">>>" in doc, f"{fn} is missing Parameters, Returns or an example in its notes")
+os.chdir(ROOT)  # the examples load data/g173.csv
+runner = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE)
+for test in doctest.DocTestFinder(exclude_empty=True).find(eu, "eustass", globs={"eu": eu, "sp": eu.load_g173(DATA)}):
+    runner.run(test)
+ok(runner.failures == 0, f"{runner.failures} examples in the notes give the wrong answer (see above)")
 
 print(f"Python module: {checks} checks passed")
