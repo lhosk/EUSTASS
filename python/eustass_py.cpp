@@ -16,7 +16,7 @@ PYBIND11_MODULE(eustass, m) {
     Electrical power from any surface, based on its size, the sunlight on it, how efficient its cells are, and how much of the time it faces the sun
 
 #### Spectrum
-    Converting between a photon's wavelength and its energy, counting photons and the current they can make, and loading the standard solar spectrum (ASTM G173) to total up its power and photons
+    Converting between a photon's wavelength and its energy, counting photons and the current they can make, loading the standard solar spectrum (ASTM G173) to total up its power and photons, and finding how much a band gap absorbs and where the rest of the power goes
 
 #### Numerics
     Numerical building blocks: areas under tables and functions, values between table rows, roots and peaks of functions, the Lambert W function, trig that keeps its precision at tiny angles, and how much faster code runs on more threads

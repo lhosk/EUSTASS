@@ -80,6 +80,9 @@ ok(len(sp) == 2002 and isinstance(sp.lam_nm, np.ndarray) and isinstance(sp.P_W_m
 close([sp.lam_nm[0], sp.lam_nm[-1], sp.P_W_m2_nm[340]], [280.0, 4000.0, 1.5451])
 close(eu.total_power_W_m2(sp), 1000.37066, 1e-7)
 close(eu.total_photon_flux(sp=sp), 4.30557129278e21, 1e-9)
+close(eu.integrate_to_cutoff(sp=sp, lam_g_nm=1000.0, photons=False), 739.96319773393941)
+close(eu.integrate_to_cutoff(sp, 1000.0, True), 2.375561654930868e21)
+bad(eu.integrate_to_cutoff, sp, 0.0, True)
 close(eu.photon_flux_above_gap(sp=sp, Eg_eV=1.34), 2.1865474604811344e21)
 bad(eu.photon_flux_above_gap, sp, 0.0)
 s = eu.power_split(sp=sp, Eg_eV=1.34)
@@ -119,10 +122,14 @@ close(x, [1.0, 1.0, 1.0])
 root = eu.newton_system(F=lambda v: np.array([v[0] ** 2 + v[1] ** 2 - 4.0, v[0] * v[1] - 1.0]),
                         J=lambda v: np.array([[2 * v[0], 2 * v[1]], [v[1], v[0]]]), x0=np.array([2.0, 0.5]), tol=1e-13)
 close(root, [1.9318516525781366, 0.5176380902050415], 1e-10)
+ok(eu.sturm_count(diag=[2.0, 2.0], off=[1.0], x=2.5) == 1 and eu.sturm_count([2.0, 2.0], [1.0], 4.0) == 2, "sturm_count counts eigenvalues below x")
+bad(eu.sturm_count, [2.0, 2.0], [], 1.0)
 close(eu.lowest_eigenvalues(diag=[2.0, 2.0], off=[1.0], k=2), [1.0, 3.0], 1e-13)
 bad(eu.lowest_eigenvalues, [2.0, 2.0], [1.0], 3)
 
 # time steps
+ok(eu.check_step_inputs(t=0.0, y=1.0, h=0.1) is None, "good step inputs pass check_step_inputs")
+bad(eu.check_step_inputs, 0.0, 1.0, 0.0)
 close(eu.euler_step(f=lambda t, y: y, t=0.0, y=1.0, h=0.1), 1.1)
 close(eu.rk4_step(f=lambda t, y: 2.0 * t, t=0.0, y=0.0, h=1.0), 1.0)
 c_old = [5.0, 1.0, 2.0, 3.0, 5.0]
@@ -152,11 +159,11 @@ names = {
     "kT_over_q": ["T"], "surface_power_W": ["area_m2", "G_W_m2", "eta", "f"],
     "photon_energy_eV": ["lambda_nm"], "wavelength_nm": ["E_eV"], "photon_flux_per_nm": ["P_W_m2_nm", "lambda_nm"],
     "photon_current_A_m2": ["photons_m2_s"], "load_g173": ["path", "column"], "total_power_W_m2": ["sp"],
-    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "photon_flux_above_gap": ["sp", "Eg_eV"], "power_split": ["sp", "Eg_eV"], "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
+    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "integrate_to_cutoff": ["sp", "lam_g_nm", "photons"], "photon_flux_above_gap": ["sp", "Eg_eV"], "power_split": ["sp", "Eg_eV"], "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
     "simpson": ["f", "a", "b", "N"], "interp": ["x", "xs", "ys"], "bisect": ["f", "a", "b", "tol"], "lambert_w": ["z"],
     "golden_max": ["f", "a", "b", "tol"], "amdahl_speedup": ["p", "N"], "thomas": ["a", "b", "c", "d"],
-    "newton_system": ["F", "J", "x0", "tol"], "lowest_eigenvalues": ["diag", "off", "k"],
-    "euler_step": ["f", "t", "y", "h"], "rk4_step": ["f", "t", "y", "h"],
+    "newton_system": ["F", "J", "x0", "tol"], "sturm_count": ["diag", "off", "x"], "lowest_eigenvalues": ["diag", "off", "k"],
+    "check_step_inputs": ["t", "y", "h"], "euler_step": ["f", "t", "y", "h"], "rk4_step": ["f", "t", "y", "h"],
     "implicit_diffusion_step": ["c", "D", "h", "dt", "c_left", "c_right"], "mc_pi": ["N", "seed"],
     "levenberg_marquardt": ["model", "x", "y", "theta0"], "dot": ["a", "b"], "cross": ["a", "b"], "norm": ["a"],
 }

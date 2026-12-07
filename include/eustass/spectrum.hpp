@@ -75,6 +75,16 @@ double total_power_W_m2(const Spectrum& sp);
 // returns photons per m^2 per second (m^-2 s^-1)
 double total_photon_flux(const Spectrum& sp);
 
+// area under the spectrum from its start up to a cutoff wavelength
+// photons = false: power, P_abs = integral from 0 to lambda_g of P_lambda dlambda (W/m^2)
+// photons = true: photons, Phi_above = integral from 0 to lambda_g of Phi_lambda dlambda (m^-2 s^-1)
+// a cutoff before the first row gives 0, one past the last row gives the whole spectrum
+// sp = the spectrum
+// lam_g_nm = cutoff wavelength (nm), > 0 and finite
+// photons = true to count photons, false to add up power
+// returns the power (W/m^2) or photons per m^2 per second (m^-2 s^-1) below the cutoff
+double integrate_to_cutoff(const Spectrum& sp, double lam_g_nm, bool photons);
+
 // photon flux above the band gap, Phi_above = integral from 0 to lambda_g of Phi_lambda dlambda
 // where lambda_g = hc / Eg is the cutoff: only photons shorter than it can be absorbed
 // sp = the spectrum

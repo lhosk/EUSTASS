@@ -53,6 +53,30 @@ Halves Δx when |F| grows.
     2.0
 )doc");
 
+    m.def("sturm_count", &eustass::sturm_count, "diag"_a, "off"_a, "x"_a, R"doc(How many eigenvalues of a symmetric tridiagonal matrix are below x (Sturm count).
+
+    q_1 = d_1 − x,   q_i = (d_i − x) − e_{i−1}² / q_{i−1}
+
+    count = how many q_i are negative
+
+An eigenvalue exactly at x can land either way.
+
+#### Parameters
+
+    diag (list of float): the diagonal, at least 1 entry
+    off (list of float): the off-diagonal, one shorter than diag
+    x (float): the value to count below, finite
+
+#### Returns
+
+    int: how many eigenvalues are below x
+
+#### Examples
+
+    >>> eu.sturm_count([2.0, 2.0], [1.0], 2.5)
+    1
+)doc");
+
     m.def("lowest_eigenvalues", [](const std::vector<double>& diag, const std::vector<double>& off, int k) {
               return to_numpy(eustass::lowest_eigenvalues(diag, off, k)); },
           "diag"_a, "off"_a, "k"_a, R"doc(Lowest k eigenvalues of a symmetric tridiagonal matrix.

@@ -179,6 +179,32 @@ negative.
     '4.3056e+21'
 )doc");
 
+    m.def("integrate_to_cutoff", &eustass::integrate_to_cutoff, "sp"_a, "lam_g_nm"_a, "photons"_a, R"doc(Area under the spectrum from its start up to a cutoff wavelength.
+
+    P_abs = ∫ P_λ dλ from 0 to λ_g   (photons = False)
+
+    Φ_above = ∫ Φ_λ dλ from 0 to λ_g   (photons = True)
+
+A cutoff before the first row gives 0, one past the last row gives the whole spectrum.
+
+#### Parameters
+
+    sp (Spectrum): the sunlight table, from load_g173 or one you made
+    lam_g_nm (float): λ_g, cutoff wavelength (nm), > 0 and finite
+    photons (bool): True to count photons, False to add up power
+
+#### Returns
+
+    float: power (W/m²) or photons per m² per second (m⁻² s⁻¹) below the cutoff
+
+#### Examples
+
+    >>> round(eu.integrate_to_cutoff(sp, 1000.0, False), 2)
+    739.96
+    >>> f"{eu.integrate_to_cutoff(sp, 1000.0, True):.4e}"
+    '2.3756e+21'
+)doc");
+
     m.def("photon_flux_above_gap", &eustass::photon_flux_above_gap, "sp"_a, "Eg_eV"_a, R"doc(Photons with enough energy to be absorbed by a band gap.
 
     Φ_above = ∫ Φ_λ dλ  from 0 to λ_g,   λ_g = hc / E_g

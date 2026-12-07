@@ -5,7 +5,7 @@
 
 namespace eustass {
 
-static void check_step_inputs(double t, double y, double h) {
+void check_step_inputs(double t, double y, double h) {
     if (!std::isfinite(t)) throw std::invalid_argument("t must be finite");
     if (!std::isfinite(y)) throw std::invalid_argument("y must be finite");
     if (!(h > 0) || !std::isfinite(h)) throw std::invalid_argument("h must be positive and finite");
