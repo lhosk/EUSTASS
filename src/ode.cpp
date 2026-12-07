@@ -13,7 +13,9 @@ void check_step_inputs(double t, double y, double h) {
 
 double euler_step(const std::function<double(double, double)>& f, double t, double y, double h) {
     check_step_inputs(t, y, h);
-    return y + h * f(t, y);
+    double y_next = y + h * f(t, y);
+    if (!std::isfinite(y_next)) throw std::invalid_argument("the step gave NaN or infinity: check f");
+    return y_next;
 }
 
 double rk4_step(const std::function<double(double, double)>& f, double t, double y, double h) {
@@ -22,14 +24,16 @@ double rk4_step(const std::function<double(double, double)>& f, double t, double
     double k2 = f(t + h / 2.0, y + h / 2.0 * k1);
     double k3 = f(t + h / 2.0, y + h / 2.0 * k2);
     double k4 = f(t + h, y + h * k3);
-    return y + h / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+    double y_next = y + h / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+    if (!std::isfinite(y_next)) throw std::invalid_argument("the step gave NaN or infinity: check f");
+    return y_next;
 }
 
 void implicit_diffusion_step(std::vector<double>& c, double D, double h, double dt,
                              double c_left, double c_right) {
     if (c.size() < 3) throw std::invalid_argument("c needs at least 3 points");
     for (double v : c) if (!std::isfinite(v)) throw std::invalid_argument("c must be finite");
-    if (!(D >= 0) || !std::isfinite(D)) throw std::invalid_argument("D can't be negative");
+    if (!(D >= 0) || !std::isfinite(D)) throw std::invalid_argument("D must be finite and not negative");
     if (!(h > 0) || !std::isfinite(h)) throw std::invalid_argument("h must be positive and finite");
     if (!(dt > 0) || !std::isfinite(dt)) throw std::invalid_argument("dt must be positive and finite");
     if (!std::isfinite(c_left) || !std::isfinite(c_right)) throw std::invalid_argument("c_left and c_right must be finite");

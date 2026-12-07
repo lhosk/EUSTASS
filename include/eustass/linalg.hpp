@@ -10,17 +10,17 @@ namespace eustass {
 // b = the diagonal
 // c = above the diagonal (c[n-1] is not used)
 // d = right side
-// all four the same size, at least 1
+// all four the same size, at least 1, all finite
 // returns x
 std::vector<double> thomas(const std::vector<double>& a, const std::vector<double>& b,
                            const std::vector<double>& c, const std::vector<double>& d);
 
 // Newton's method for F(x) = 0, solving J dx = -F each step, halving dx if |F| grows
-// F = residual, returns a vector the same size as x
+// F = residual, returns a vector the same size as x, finite at x0
 // J = Jacobian (all partial derivatives of F), returns an n x n matrix
 // x0 = starting guess, at least 1 entry
 // tol = stop when |F| is below this (> 0)
-// returns x where F(x) = 0
+// returns x where F(x) = 0; throws std::runtime_error if the Jacobian is singular or it hasn't converged after 100 steps
 Eigen::VectorXd newton_system(const std::function<Eigen::VectorXd(const Eigen::VectorXd&)>& F,
                               const std::function<Eigen::MatrixXd(const Eigen::VectorXd&)>& J,
                               Eigen::VectorXd x0, double tol);

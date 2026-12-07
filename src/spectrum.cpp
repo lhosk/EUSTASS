@@ -1,6 +1,7 @@
 #include "eustass/spectrum.hpp"
 #include "eustass/constants.hpp"
 #include "eustass/numerics.hpp"
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include <stdexcept>
@@ -49,16 +50,29 @@ Spectrum load_g173(const std::string& path, int column) {
 
     Spectrum sp;
     std::string line;
-    std::getline(file, line);
+    std::getline(file, line);                           // the header
+    int line_no = 1;
 
     while (std::getline(file, line)) {
+        line_no++;
+        if (!line.empty() && line.back() == '\r') line.pop_back();   // files saved on Windows end lines with \r\n
         if (line.empty()) continue;
+        const std::string where = "line " + std::to_string(line_no) + " of " + path;
 
         std::stringstream row(line);
         std::string cell;
         std::vector<double> values;
-        while (std::getline(row, cell, ',')) values.push_back(std::stod(cell));
-        if (values.size() != 4) throw std::invalid_argument("a row in " + path + " doesn't have 4 columns");
+        while (std::getline(row, cell, ',')) {
+            // stod reads what it can ("1.5abc" gives 1.5), so check the whole cell was a number
+            std::size_t used = 0;
+            double v = 0;
+            try { v = std::stod(cell, &used); }
+            catch (const std::logic_error&) { throw std::invalid_argument(where + ": \"" + cell + "\" isn't a number"); }
+            if (cell.find_first_not_of(" \t", used) != std::string::npos)
+                throw std::invalid_argument(where + ": \"" + cell + "\" isn't a number");
+            values.push_back(v);
+        }
+        if (values.size() != 4) throw std::invalid_argument(where + " doesn't have 4 columns");
 
         sp.lam_nm.push_back(values[0]);
         sp.P_W_m2_nm.push_back(values[column]);
@@ -117,9 +131,11 @@ GapSplit power_split(const Spectrum& sp, double Eg_eV) {
     double P_in = total_power_W_m2(sp);
 
     double phi_above = integrate_to_cutoff(sp, lam_g_nm, true);
-    double absorbed = integrate_to_cutoff(sp, lam_g_nm, false);
+    double absorbed = std::min(integrate_to_cutoff(sp, lam_g_nm, false), P_in);  // part of the light can't be more than all of it
 
-    double usable = Eg_eV * q * phi_above;
+    // a photon can't keep more energy than it brought, so usable <= absorbed;
+    // the min only trims rounding, which would otherwise leave heat at about -1e-16 instead of 0
+    double usable = std::min(Eg_eV * q * phi_above, absorbed);
     double heat = absorbed - usable;
     double through = P_in - absorbed;
 

@@ -10,14 +10,14 @@ namespace eustass {
 void check_step_inputs(double t, double y, double h);
 
 // one Euler step for dy/dt = f(t, y), y_next = y + h f(t, y)
-// f = the slope dy/dt = f(t, y)
+// f = the slope dy/dt = f(t, y); a step that comes out NaN or infinite throws
 // t = time now, y = value now (finite)
 // h = step size (> 0)
 // returns y after the step
 double euler_step(const std::function<double(double, double)>& f, double t, double y, double h);
 
 // one RK4 step for dy/dt = f(t, y), y_next = y + h/6 (k1 + 2 k2 + 2 k3 + k4)
-// f = the slope dy/dt = f(t, y)
+// f = the slope dy/dt = f(t, y); a step that comes out NaN or infinite throws
 // t = time now, y = value now (finite)
 // h = step size (> 0)
 // returns y after the step

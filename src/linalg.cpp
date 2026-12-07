@@ -12,6 +12,9 @@ std::vector<double> thomas(const std::vector<double>& a, const std::vector<doubl
     if (n < 1) throw std::invalid_argument("need at least 1 row");
     if (a.size() != n || c.size() != n || d.size() != n)
         throw std::invalid_argument("a, b, c and d must be the same size");
+    for (std::size_t i = 0; i < n; i++)
+        if (!std::isfinite(a[i]) || !std::isfinite(b[i]) || !std::isfinite(c[i]) || !std::isfinite(d[i]))
+            throw std::invalid_argument("a, b, c and d must be finite");
 
     std::vector<double> cp(n), dp(n), x(n);
 
@@ -40,6 +43,7 @@ Eigen::VectorXd newton_system(const std::function<Eigen::VectorXd(const Eigen::V
     Eigen::VectorXd x = x0;
     Eigen::VectorXd f = F(x);
     if (f.size() != n) throw std::invalid_argument("F must return a vector the same size as x");
+    if (!f.allFinite()) throw std::invalid_argument("F must give finite values at x0");
 
     for (int it = 0; it < 100; it++) {
         if (f.norm() < tol) return x;

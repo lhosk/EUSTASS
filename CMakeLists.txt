@@ -32,7 +32,7 @@ target_include_directories(eustass PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(eustass PUBLIC Eigen3::Eigen)
-target_compile_options(eustass PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(eustass PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall -Wextra -Wpedantic>)
 
 # ---------- INSTALL (only with an installed Eigen; a downloaded one can't be exported) ----------
 if(Eigen3_FOUND)

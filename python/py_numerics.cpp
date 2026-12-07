@@ -28,8 +28,8 @@ void bind_numerics(py::module_& m) {
 
 #### Parameters
 
-    x (list of float): sample points, increasing, at least 2
-    y (list of float): value at each x, same size as x
+    x (list of float): sample points, finite and increasing, at least 2
+    y (list of float): value at each x, finite, same size as x
 
 #### Returns
 
@@ -48,8 +48,8 @@ void bind_numerics(py::module_& m) {
 
 #### Parameters
 
-    x (list of float): sample points, increasing, at least 2
-    y (list of float): value at each x, same size as x
+    x (list of float): sample points, finite and increasing, at least 2
+    y (list of float): value at each x, finite, same size as x
 
 #### Returns
 
@@ -67,7 +67,7 @@ void bind_numerics(py::module_& m) {
 
 #### Parameters
 
-    f (function): the function to integrate, f(x) -> float
+    f (function): the function to integrate, f(x) -> float, finite between a and b
     a (float): start, finite
     b (float): end, finite
     N (int): number of intervals, even and at least 2
@@ -89,8 +89,8 @@ void bind_numerics(py::module_& m) {
 #### Parameters
 
     x (float): where to look, between xs[0] and xs[-1]
-    xs (list of float): table x values, increasing, at least 2
-    ys (list of float): table y values, same size as xs
+    xs (list of float): table x values, finite and increasing, at least 2
+    ys (list of float): table y values, finite, same size as xs
 
 #### Returns
 
@@ -108,7 +108,7 @@ Halves the bracket [a, b] until it is narrower than tol.
 
 #### Parameters
 
-    f (function): the function, f(x) -> float, must change sign between a and b
+    f (function): the function, f(x) -> float, must change sign between a and b and never give NaN
     a (float): bracket start, finite
     b (float): bracket end, finite, a < b
     tol (float): stop when the bracket is narrower than this, > 0
@@ -147,7 +147,7 @@ Shrinks [a, b] by the golden ratio, 0.618, each step.
 
 #### Parameters
 
-    f (function): the function, f(x) -> float, with one peak between a and b
+    f (function): the function, f(x) -> float, with one peak between a and b and never NaN
     a (float): bracket start, finite
     b (float): bracket end, finite, a < b
     tol (float): stop when the bracket is narrower than this, > 0

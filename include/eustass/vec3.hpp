@@ -2,9 +2,9 @@
 
 namespace eustass {
 
-// a 3D vector, x east, y north, z up
+// a 3D vector, x east, y north, z up (each 0 unless you set it)
 struct Vec3 {
-    double x, y, z;
+    double x = 0, y = 0, z = 0;
 };
 
 // add, subtract and scale vectors

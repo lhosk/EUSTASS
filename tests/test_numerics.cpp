@@ -49,6 +49,9 @@ TEST_CASE("trapz") {
     CHECK_THROWS_AS(eustass::trapz({0, 2, 1}, {1, 2, 3}), std::invalid_argument);   // out of order
     CHECK_THROWS_AS(eustass::trapz({0, 1, 1}, {1, 2, 3}), std::invalid_argument);   // repeated x
     CHECK_THROWS_AS(eustass::trapz({0, NAN, 2}, {1, 2, 3}), std::invalid_argument); // NaN in x
+    CHECK_THROWS_AS(eustass::trapz({0, 1, INFINITY}, {1, 2, 3}), std::invalid_argument); // x infinite
+    CHECK_THROWS_AS(eustass::trapz({0, 1, 2}, {1, NAN, 3}), std::invalid_argument);      // NaN in y
+    CHECK_THROWS_AS(eustass::trapz({0, 1, 2}, {1, INFINITY, 3}), std::invalid_argument); // y infinite
 }
 
 TEST_CASE("cumulative_trapz") {
@@ -84,6 +87,9 @@ TEST_CASE("cumulative_trapz") {
     CHECK_THROWS_AS(eustass::cumulative_trapz({0, 2, 1}, {1, 2, 3}), std::invalid_argument);   // out of order
     CHECK_THROWS_AS(eustass::cumulative_trapz({0, 1, 1}, {1, 2, 3}), std::invalid_argument);   // repeated x
     CHECK_THROWS_AS(eustass::cumulative_trapz({0, NAN, 2}, {1, 2, 3}), std::invalid_argument); // NaN in x
+    CHECK_THROWS_AS(eustass::cumulative_trapz({0, 1, INFINITY}, {1, 2, 3}), std::invalid_argument); // x infinite
+    CHECK_THROWS_AS(eustass::cumulative_trapz({0, 1, 2}, {1, NAN, 3}), std::invalid_argument);      // NaN in y
+    CHECK_THROWS_AS(eustass::cumulative_trapz({0, 1, 2}, {1, INFINITY, 3}), std::invalid_argument); // y infinite
 }
 
 TEST_CASE("simpson") {
@@ -123,6 +129,8 @@ TEST_CASE("simpson") {
     CHECK_THROWS_AS(eustass::simpson(sinf, 0.0, pi, -2), std::invalid_argument);       // N negative
     CHECK_THROWS_AS(eustass::simpson(sinf, NAN, pi, 10), std::invalid_argument);       // a NaN
     CHECK_THROWS_AS(eustass::simpson(sinf, 0.0, INFINITY, 10), std::invalid_argument); // b infinite
+    CHECK_THROWS_AS(eustass::simpson([](double) { return NAN; }, 0.0, 1.0, 10), std::invalid_argument);     // f gives NaN
+    CHECK_THROWS_AS(eustass::simpson([](double x) { return 1.0 / x; }, 0.0, 1.0, 10), std::invalid_argument); // f infinite at 0
 }
 
 TEST_CASE("interp") {
@@ -149,6 +157,8 @@ TEST_CASE("interp") {
     CHECK_THROWS_AS(eustass::interp(1.0, {1}, {10}), std::invalid_argument);               // 1 point
     CHECK_THROWS_AS(eustass::interp(1.5, {1, 4, 2}, {10, 0, 20}), std::invalid_argument);  // out of order
     CHECK_THROWS_AS(eustass::interp(1.5, {1, 2, 2}, {10, 20, 30}), std::invalid_argument); // repeated x
+    CHECK_THROWS_AS(eustass::interp(1.5, {1, 2, 4}, {10, NAN, 0}), std::invalid_argument);       // NaN in ys
+    CHECK_THROWS_AS(eustass::interp(1.5, {1, 2, INFINITY}, {10, 20, 0}), std::invalid_argument); // xs infinite
 }
 
 TEST_CASE("bisect") {
@@ -168,6 +178,16 @@ TEST_CASE("bisect") {
     CHECK_THROWS_AS(eustass::bisect(f, 0.0, INFINITY, 1e-12), std::invalid_argument); // b infinite
     CHECK_THROWS_AS(eustass::bisect(f, 0.0, 1.0, 0.0), std::invalid_argument);        // tol = 0
     CHECK_THROWS_AS(eustass::bisect(f, 0.0, 1.0, -1e-6), std::invalid_argument);      // tol negative
+
+    // tiny values: f(a) * f(b) would round to 0, but the signs still differ
+    CHECK(std::abs(eustass::bisect([](double x) { return 1e-200 * (x - 0.3); }, 0.0, 1.0, 1e-12) - 0.3) < 1e-11);
+
+    // f giving NaN, at an end or in the middle
+    CHECK_THROWS_AS(eustass::bisect([](double) { return NAN; }, 0.0, 1.0, 1e-12), std::invalid_argument);
+    auto nan_at_a = [](double x) { return x == 0.0 ? NAN : -1.0 - x; };   // NaN at one end, negative at the other
+    CHECK_THROWS_AS(eustass::bisect(nan_at_a, 0.0, 1.0, 1e-12), std::invalid_argument);
+    auto hole = [](double x) { return x < 0.5 ? -1.0 : (x > 0.6 ? 1.0 : NAN); };
+    CHECK_THROWS_AS(eustass::bisect(hole, 0.0, 1.0, 1e-12), std::invalid_argument);
 }
 
 TEST_CASE("lambert_w") {
@@ -203,6 +223,8 @@ TEST_CASE("golden_max") {
     CHECK_THROWS_AS(eustass::golden_max(hill, NAN, 5.0, 1e-10), std::invalid_argument);   // a NaN
     CHECK_THROWS_AS(eustass::golden_max(hill, 0.0, INFINITY, 1e-10), std::invalid_argument); // b infinite
     CHECK_THROWS_AS(eustass::golden_max(hill, 0.0, 5.0, 0.0), std::invalid_argument);     // tol = 0
+    auto cliff = [](double x) { return x > 2.0 ? NAN : -(x - 1) * (x - 1); };
+    CHECK_THROWS_AS(eustass::golden_max(cliff, 0.0, 5.0, 1e-10), std::invalid_argument);  // f gives NaN
 }
 
 TEST_CASE("amdahl_speedup") {

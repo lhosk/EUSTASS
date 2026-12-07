@@ -93,7 +93,7 @@ Works on single numbers or whole numpy arrays.
     3
 )doc")
         .def(py::init<>(), "An empty spectrum.")
-        .def(py::init([](std::vector<double> lam_nm, std::vector<double> P_W_m2_nm) { return eustass::Spectrum{lam_nm, P_W_m2_nm}; }),
+        .def(py::init([](std::vector<double> lam_nm, std::vector<double> P_W_m2_nm) { return eustass::Spectrum{std::move(lam_nm), std::move(P_W_m2_nm)}; }),
              "lam_nm"_a, "P_W_m2_nm"_a, "A spectrum from wavelengths (nm) and power per nm (W m⁻² nm⁻¹).")
         .def_property("lam_nm", [](const eustass::Spectrum& s) { return to_numpy(s.lam_nm); },
                                 [](eustass::Spectrum& s, std::vector<double> v) { s.lam_nm = std::move(v); },
@@ -101,7 +101,10 @@ Works on single numbers or whole numpy arrays.
         .def_property("P_W_m2_nm", [](const eustass::Spectrum& s) { return to_numpy(s.P_W_m2_nm); },
                                    [](eustass::Spectrum& s, std::vector<double> v) { s.P_W_m2_nm = std::move(v); },
                       "power per nm at each wavelength (W m⁻² nm⁻¹)")
-        .def("__len__", [](const eustass::Spectrum& s) { return s.lam_nm.size(); }, "number of rows");
+        .def("__len__", [](const eustass::Spectrum& s) { return s.lam_nm.size(); }, "number of rows")
+        .def("__repr__", [](const eustass::Spectrum& s) {
+            if (s.lam_nm.empty()) return py::str("Spectrum(0 rows)");
+            return py::str("Spectrum({} rows, {:g} to {:g} nm)").format(s.lam_nm.size(), s.lam_nm.front(), s.lam_nm.back()); });
 
     m.def("check_spectrum", &eustass::check_spectrum, "sp"_a, R"doc(Check a spectrum is usable.
 
@@ -129,7 +132,8 @@ negative.
 
 #### Parameters
 
-    path (str): path to the csv (1 header line, then lambda_nm, am0, global, direct)
+    path (str): path to the csv (1 header line, then lambda_nm, am0, global, direct); a cell that
+        isn't a number raises ValueError saying which line
     column (int, default 2): 1 for AM0 (space), 2 for AM1.5G global (the standard), 3 for direct
 
 #### Returns
@@ -245,7 +249,10 @@ Only photons shorter than the cutoff λ_g can be absorbed.
         .def_readwrite("P_in", &eustass::GapSplit::P_in, "all the power coming in (W/m²)")
         .def_readwrite("through", &eustass::GapSplit::through, "passes through, below the gap (W/m²)")
         .def_readwrite("heat", &eustass::GapSplit::heat, "absorbed, lost as heat (W/m²)")
-        .def_readwrite("usable", &eustass::GapSplit::usable, "absorbed, E_g kept per photon (W/m²)");
+        .def_readwrite("usable", &eustass::GapSplit::usable, "absorbed, E_g kept per photon (W/m²)")
+        .def("__repr__", [](const eustass::GapSplit& s) {
+            return py::str("GapSplit(Eg_eV={!r}, lam_g_nm={!r}, P_in={!r}, through={!r}, heat={!r}, usable={!r})")
+                .format(s.Eg_eV, s.lam_g_nm, s.P_in, s.through, s.heat, s.usable); });
 
     m.def("power_split", &eustass::power_split, "sp"_a, "Eg_eV"_a, R"doc(Where the sunlight goes for one band gap.
 
@@ -292,7 +299,10 @@ Only photons shorter than the cutoff λ_g can be absorbed.
         .def_readwrite("P_in", &eustass::GapSplitNorm::P_in, "all the power coming in (W/m²)")
         .def_readwrite("through_norm", &eustass::GapSplitNorm::through_norm, "share that passes through, below the gap (0 to 1)")
         .def_readwrite("heat_norm", &eustass::GapSplitNorm::heat_norm, "share absorbed, lost as heat (0 to 1)")
-        .def_readwrite("usable_norm", &eustass::GapSplitNorm::usable_norm, "share absorbed, E_g kept per photon (0 to 1)");
+        .def_readwrite("usable_norm", &eustass::GapSplitNorm::usable_norm, "share absorbed, E_g kept per photon (0 to 1)")
+        .def("__repr__", [](const eustass::GapSplitNorm& s) {
+            return py::str("GapSplitNorm(Eg_eV={!r}, lam_g_nm={!r}, P_in={!r}, through_norm={!r}, heat_norm={!r}, usable_norm={!r})")
+                .format(s.Eg_eV, s.lam_g_nm, s.P_in, s.through_norm, s.heat_norm, s.usable_norm); });
 
     m.def("normalize", &eustass::normalize, "s"_a, R"doc(The same split as shares of the power coming in.
 

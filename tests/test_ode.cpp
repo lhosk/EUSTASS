@@ -51,6 +51,12 @@ TEST_CASE("euler_step and rk4_step") {
     CHECK_THROWS_AS(eustass::euler_step(f, 0.0, 1.0, 0.0), std::invalid_argument);      // h = 0
     CHECK_THROWS_AS(eustass::euler_step(f, 0.0, 1.0, INFINITY), std::invalid_argument); // h infinite
     CHECK_THROWS_AS(eustass::rk4_step(f, 0.0, 1.0, INFINITY), std::invalid_argument);   // h infinite
+
+    // f giving NaN or infinity
+    auto nan_slope = [](double, double) { return NAN; };
+    auto inf_slope = [](double, double) { return INFINITY; };
+    CHECK_THROWS_AS(eustass::euler_step(nan_slope, 0.0, 1.0, 0.1), std::invalid_argument);
+    CHECK_THROWS_AS(eustass::rk4_step(inf_slope, 0.0, 1.0, 0.1), std::invalid_argument);
 }
 
 TEST_CASE("implicit_diffusion_step") {
@@ -95,4 +101,7 @@ TEST_CASE("implicit_diffusion_step") {
     CHECK_THROWS_AS(eustass::implicit_diffusion_step(ok, INFINITY, 0.1, 0.1, 0, 0), std::invalid_argument);   // D infinite
     CHECK_THROWS_AS(eustass::implicit_diffusion_step(ok, 1.0, INFINITY, 0.1, 0, 0), std::invalid_argument);   // h infinite
     CHECK_THROWS_AS(eustass::implicit_diffusion_step(ok, 1.0, 0.1, INFINITY, 0, 0), std::invalid_argument);   // dt infinite
+    std::vector<double> c_d{0.0, 1.0, 0.0};
+    CHECK_THROWS_AS(eustass::implicit_diffusion_step(c_d, NAN, 0.1, 0.01, 0.0, 0.0), std::invalid_argument);       // D NaN
+    CHECK_THROWS_AS(eustass::implicit_diffusion_step(c_d, INFINITY, 0.1, 0.01, 0.0, 0.0), std::invalid_argument);  // D infinite
 }

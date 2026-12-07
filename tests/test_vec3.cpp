@@ -2,6 +2,15 @@
 #include "check.hpp"
 #include "eustass/vec3.hpp"
 
+TEST_CASE("Vec3 starts at 0") {
+    eustass::Vec3 v;
+    CHECK(v.x == 0);
+    CHECK(v.y == 0);
+    CHECK(v.z == 0);
+    eustass::Vec3 w{1, 2, 3};   // brace setup still works
+    CHECK(w.z == 3);
+}
+
 TEST_CASE("Vec3") {
     using eustass::Vec3;
     Vec3 ex{1, 0, 0}, ey{0, 1, 0};

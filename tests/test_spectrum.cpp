@@ -105,11 +105,24 @@ TEST_CASE("load_g173") {
     const std::string no_rows    = bad_file("eustass_no_rows.csv", header);
     const std::string a_word     = bad_file("eustass_a_word.csv", header + "280,abc,4.7309e-23,2.5361e-26\n");
     const std::string backwards  = bad_file("eustass_backwards.csv", header + "281,1,1,1\n280,1,1,1\n");
+    const std::string half_word  = bad_file("eustass_half_word.csv", header + "280,1.5abc,1,1\n281,1,1,1\n");
+    const std::string too_big    = bad_file("eustass_too_big.csv", header + "280,1e999,1,1\n281,1,1,1\n");
     CHECK_THROWS_AS(eustass::load_g173(three_cols), std::invalid_argument);  // a row without 4 columns
     CHECK_THROWS_AS(eustass::load_g173(no_rows), std::invalid_argument);     // only the header
     CHECK_THROWS_AS(eustass::load_g173(a_word), std::invalid_argument);      // "abc" isn't a number
     CHECK_THROWS_AS(eustass::load_g173(backwards), std::invalid_argument);   // wavelengths going down
-    for (const auto& f : {three_cols, no_rows, a_word, backwards}) std::filesystem::remove(f);
+    CHECK_THROWS_AS(eustass::load_g173(half_word, 1), std::invalid_argument); // "1.5abc" is only partly a number
+    CHECK_THROWS_AS(eustass::load_g173(too_big, 1), std::invalid_argument);   // 1e999 is too big for a double
+    try { eustass::load_g173(a_word); } catch (const std::invalid_argument& e) {
+        CHECK(std::string(e.what()).find("line 2") != std::string::npos);    // the message says where
+    }
+
+    // a file saved on Windows (lines end in \r\n) reads the same
+    const std::string windows = bad_file("eustass_windows.csv", "lambda_nm,am0,global,direct\r\n280,1,2,3\r\n281,4,5,6\r\n");
+    auto w = eustass::load_g173(windows);
+    CHECK(w.lam_nm == std::vector<double>{280, 281});
+    CHECK(w.P_W_m2_nm == std::vector<double>{2, 5});
+    for (const auto& f : {three_cols, no_rows, a_word, backwards, half_word, too_big, windows}) std::filesystem::remove(f);
 }
 
 TEST_CASE("total_power_W_m2") {
@@ -257,6 +270,21 @@ TEST_CASE("power_split") {
     // a bigger gap lets more through
     CHECK(eustass::power_split(sp, 1.55).through > s.through);
 
+    // a spectrum that starts at zero power, with the cutoff inside its first slice: heat is exactly 0 there,
+    // and rounding mustn't push it below 0, or normalize would reject power_split's own answer
+    eustass::Spectrum lead{{400, 401, 402}, {0, 3, 1}};
+    int negative_heat = 0, rejected = 0;
+    for (int k = 1; k < 1000; k++) {
+        auto e = eustass::power_split(lead, eustass::hc_eVnm / (400.0 + k * 1e-3));
+        if (e.heat < 0) negative_heat++;
+        try { eustass::normalize(e); } catch (const std::invalid_argument&) { rejected++; }
+    }
+    CHECK(negative_heat == 0);
+    CHECK(rejected == 0);
+
+    // cutoff exactly on the last row: everything is absorbed, nothing below zero passes through
+    CHECK(eustass::power_split(sp, eustass::photon_energy_eV(4000.0)).through >= 0.0);
+
     // no light gives zeros
     eustass::Spectrum dark{{400, 401, 402}, {0, 0, 0}};
     auto d = eustass::power_split(dark, 3.09);
@@ -313,6 +341,16 @@ TEST_CASE("integrate_to_cutoff") {
     CHECK_THROWS_AS(eustass::integrate_to_cutoff(sp, INFINITY, false), std::invalid_argument); // lam_g_nm infinite
     eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
     CHECK_THROWS_AS(eustass::integrate_to_cutoff(mismatched, 401.5, true), std::invalid_argument);  // bad spectrum
+}
+
+TEST_CASE("GapSplit and GapSplitNorm start at 0") {
+    eustass::GapSplit s;
+    CHECK(s.Eg_eV == 0); CHECK(s.lam_g_nm == 0); CHECK(s.P_in == 0);
+    CHECK(s.through == 0); CHECK(s.heat == 0); CHECK(s.usable == 0);
+    eustass::GapSplitNorm n;
+    CHECK(n.Eg_eV == 0); CHECK(n.lam_g_nm == 0); CHECK(n.P_in == 0);
+    CHECK(n.through_norm == 0); CHECK(n.heat_norm == 0); CHECK(n.usable_norm == 0);
+    CHECK_THROWS_AS(eustass::normalize(s), std::invalid_argument);   // an empty split has no P_in
 }
 
 TEST_CASE("normalize") {

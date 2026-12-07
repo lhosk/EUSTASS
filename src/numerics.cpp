@@ -14,6 +14,8 @@ double one_minus_cos(double x) {
 double trapz(const std::vector<double>& x, const std::vector<double>& y) {
     if (x.size() != y.size()) throw std::invalid_argument("x and y must be the same length");
     if (x.size() < 2) throw std::invalid_argument("need at least 2 points");
+    for (std::size_t i = 0; i < x.size(); i++)
+        if (!std::isfinite(x[i]) || !std::isfinite(y[i])) throw std::invalid_argument("x and y must be finite");
 
     double sum = 0.0;
     for (std::size_t i = 0; i + 1 < x.size(); i++) {
@@ -26,6 +28,8 @@ double trapz(const std::vector<double>& x, const std::vector<double>& y) {
 std::vector<double> cumulative_trapz(const std::vector<double>& x, const std::vector<double>& y) {
     if (x.size() != y.size()) throw std::invalid_argument("x and y must be the same length");
     if (x.size() < 2) throw std::invalid_argument("need at least 2 points");
+    for (std::size_t i = 0; i < x.size(); i++)
+        if (!std::isfinite(x[i]) || !std::isfinite(y[i])) throw std::invalid_argument("x and y must be finite");
 
     std::vector<double> S(x.size(), 0.0);   // S[0] = 0: nothing added yet
     for (std::size_t i = 0; i + 1 < x.size(); i++) {
@@ -46,14 +50,17 @@ double simpson(const std::function<double(double)>& f, double a, double b, int N
         double w = (i % 2 == 1) ? 4.0 : 2.0;
         sum += w * f(a + i * h);
     }
+    if (!std::isfinite(sum)) throw std::invalid_argument("f must give finite values between a and b");
     return sum * h / 3.0;
 }
 
 double interp(double x, const std::vector<double>& xs, const std::vector<double>& ys) {
     if (xs.size() != ys.size()) throw std::invalid_argument("xs and ys must be the same length");
     if (xs.size() < 2) throw std::invalid_argument("need at least 2 points");
-    for (std::size_t k = 0; k + 1 < xs.size(); k++)
-        if (!(xs[k+1] > xs[k])) throw std::invalid_argument("xs must be increasing");
+    for (std::size_t k = 0; k < xs.size(); k++) {
+        if (!std::isfinite(xs[k]) || !std::isfinite(ys[k])) throw std::invalid_argument("xs and ys must be finite");
+        if (k > 0 && !(xs[k] > xs[k-1])) throw std::invalid_argument("xs must be increasing");
+    }
     // written as !(a && b) so a NaN x also throws
     if (!(x >= xs.front() && x <= xs.back())) throw std::invalid_argument("x is outside the table");
 
@@ -71,13 +78,16 @@ double bisect(const std::function<double(double)>& f, double a, double b, double
     if (!(tol > 0)) throw std::invalid_argument("tol must be positive");
 
     double fa = f(a), fb = f(b);
+    if (std::isnan(fa) || std::isnan(fb)) throw std::invalid_argument("f gave NaN at a or b");
     if (fa == 0) return a;
     if (fb == 0) return b;
-    if (!(fa * fb < 0)) throw std::invalid_argument("f must change sign between a and b");
+    // compare signs, not fa * fb < 0: the product of two tiny values can round to 0
+    if ((fa < 0) == (fb < 0)) throw std::invalid_argument("f must change sign between a and b");
 
     for (int it = 0; it < 200 && (b - a) > tol; it++) {
         double m = 0.5 * (a + b);
         double fm = f(m);
+        if (std::isnan(fm)) throw std::invalid_argument("f gave NaN between a and b");
         if (fm == 0) return m;
         if ((fm < 0) == (fa < 0)) { a = m; fa = fm; }   // root is in the right half
         else                      { b = m; }            // root is in the left half
@@ -108,16 +118,21 @@ double golden_max(const std::function<double(double)>& f, double a, double b, do
     if (!(tol > 0)) throw std::invalid_argument("tol must be positive");
 
     const double phi = (std::sqrt(5.0) - 1.0) / 2.0;    // 0.618...
+    auto value = [&f](double x) {
+        double v = f(x);
+        if (std::isnan(v)) throw std::invalid_argument("f gave NaN between a and b");
+        return v;
+    };
     double c = b - phi * (b - a), d = a + phi * (b - a);
-    double fc = f(c), fd = f(d);
+    double fc = value(c), fd = value(d);
 
     for (int it = 0; it < 500 && (b - a) > tol; it++) {
         if (fc > fd) {          // peak is left of d: drop [d, b], old c becomes new d
             b = d; d = c; fd = fc;
-            c = b - phi * (b - a); fc = f(c);
+            c = b - phi * (b - a); fc = value(c);
         } else {                // peak is right of c: drop [a, c], old d becomes new c
             a = c; c = d; fc = fd;
-            d = a + phi * (b - a); fd = f(d);
+            d = a + phi * (b - a); fd = value(d);
         }
     }
     return 0.5 * (a + b);

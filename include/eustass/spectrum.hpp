@@ -40,29 +40,30 @@ void check_spectrum(const Spectrum& sp);
 // where the sunlight goes for one band gap, in W/m^2
 // through + heat + usable = P_in
 struct GapSplit {
-    double Eg_eV; // the band gap this split is for (eV)
-    double lam_g_nm; // its cutoff wavelength, hc / Eg (nm)
-    double P_in; // all the power coming in (W/m^2)
-    double through; // passes through, below the gap (W/m^2)
-    double heat; // absorbed, lost as heat (W/m^2)
-    double usable; // absorbed, Eg kept per photon (W/m^2)
+    double Eg_eV = 0; // the band gap this split is for (eV)
+    double lam_g_nm = 0; // its cutoff wavelength, hc / Eg (nm)
+    double P_in = 0; // all the power coming in (W/m^2)
+    double through = 0; // passes through, below the gap (W/m^2)
+    double heat = 0; // absorbed, lost as heat (W/m^2)
+    double usable = 0; // absorbed, Eg kept per photon (W/m^2)
 };
 
 // the same split as shares of P_in
 // through_norm + heat_norm + usable_norm = 1
 struct GapSplitNorm {
-    double Eg_eV; // the band gap this split is for (eV)
-    double lam_g_nm; // its cutoff wavelength, hc / Eg (nm)
-    double P_in; // all the power coming in (W/m^2)
-    double through_norm; // share that passes through, below the gap (0 to 1)
-    double heat_norm; // share absorbed, lost as heat (0 to 1)
-    double usable_norm; // share absorbed, Eg kept per photon (0 to 1)
+    double Eg_eV = 0; // the band gap this split is for (eV)
+    double lam_g_nm = 0; // its cutoff wavelength, hc / Eg (nm)
+    double P_in = 0; // all the power coming in (W/m^2)
+    double through_norm = 0; // share that passes through, below the gap (0 to 1)
+    double heat_norm = 0; // share absorbed, lost as heat (0 to 1)
+    double usable_norm = 0; // share absorbed, Eg kept per photon (0 to 1)
 };
 
 // load the standard sunlight table (ASTM G173)
 // path = path to the csv (1 header line, then lambda_nm,am0,global,direct)
 // column = 1 for AM0 (space), 2 for AM1.5G global (the standard), 3 for direct
 // returns the wavelengths (nm) and that column (W m^-2 nm^-1)
+// throws if the file won't open, column isn't 1 to 3, or a cell isn't a number (the message names the line)
 Spectrum load_g173(const std::string& path, int column = 2);
 
 // total power in a spectrum, P_in = integral of P_lambda dlambda
@@ -104,7 +105,8 @@ GapSplit power_split(const Spectrum& sp, double Eg_eV);
 // the same split as shares of the power coming in
 // through_norm = through / P_in, heat_norm = heat / P_in, usable_norm = usable / P_in
 // so through_norm + heat_norm + usable_norm = 1
-// s = a split in W/m^2, from power_split; P_in > 0 and finite
+// s = a split in W/m^2, from power_split; throws std::invalid_argument if P_in isn't positive and finite,
+//     a part is negative or not finite, or the parts don't add up to P_in (within 1e-9 * P_in)
 // returns a GapSplitNorm with Eg_eV, lam_g_nm and P_in copied over, and the three shares (0 to 1)
 GapSplitNorm normalize(const GapSplit& s);
 

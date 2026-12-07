@@ -30,7 +30,7 @@ positive and finite. euler_step and rk4_step run this first.
 
 #### Parameters
 
-    f (function): the slope, f(t, y) -> float
+    f (function): the slope, f(t, y) -> float; a step that comes out NaN or infinite raises ValueError
     t (float): time now, finite
     y (float): value now, finite
     h (float): step size, > 0
@@ -51,7 +51,7 @@ positive and finite. euler_step and rk4_step run this first.
 
 #### Parameters
 
-    f (function): the slope, f(t, y) -> float
+    f (function): the slope, f(t, y) -> float; a step that comes out NaN or infinite raises ValueError
     t (float): time now, finite
     y (float): value now, finite
     h (float): step size, > 0

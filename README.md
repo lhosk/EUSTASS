@@ -225,7 +225,7 @@ Python is only needed for this module, both to build it and to use it. The C++ l
    print(eu.surface_power_W(10.0, 1000.0, 0.20, 0.455))    # 910.0
    ```
 
-   Arrays come back as numpy arrays. Bad input raises `ValueError`. A few functions work a little differently in Python:
+   Arrays come back as numpy arrays. Bad input raises `ValueError` (and `newton_system` raises `RuntimeError` when it can't converge). A few functions work a little differently in Python:
    - `mc_pi(N, seed=42)` takes a seed instead of a random generator.
    - `implicit_diffusion_step` gives back the new `c` instead of changing your list.
    - `photon_flux_per_nm` also takes whole numpy arrays.
@@ -263,7 +263,7 @@ Python is only needed for this module, both to build it and to use it. The C++ l
 ## How the code is written
 
 - **SI units inside.** Any other unit is written into the name: `lambda_nm`, `E_eV`, `G_W_m2`.
-- **Bad input throws** `std::invalid_argument` with a message naming the problem.
+- **Bad input throws** `std::invalid_argument` with a message naming the problem. NaN and infinity count as bad input, including from a function you pass in. The one other error is `std::runtime_error`, when `newton_system` can't solve its system.
 - **No hidden state.** Plain functions, no globals, same input gives the same answer.
 - **Every function points to its equation** in the comment above it.
 
@@ -400,7 +400,7 @@ Checks a spectrum is usable: both columns the same length, at least 2 rows, wave
 
 <br><br>
 
-Reads the ASTM G173 table (`lambda_nm,am0,global,direct`, 2002 rows, 280 to 4000 nm). Column 1 = AM0 (space), 2 = global (ground, default), 3 = direct.
+Reads the ASTM G173 table (`lambda_nm,am0,global,direct`, 2002 rows, 280 to 4000 nm). Column 1 = AM0 (space), 2 = global (ground, default), 3 = direct. It reads files saved on Windows too, and a cell that isn't a number throws with the line it's on.
 
 The table is in `data/g173.csv`, and `data/make_g173.py` remakes it from `pvlib.spectrum.get_reference_spectra()`: one header line, then one row per wavelength in that column order.
 
@@ -440,7 +440,7 @@ $$\Large \Phi_\text{above} = \int_0^{\lambda_g} \frac{P_\lambda\,\lambda}{hc}\, 
 
 <br><br>
 
-Where the sunlight goes for one band gap. `GapSplit` is in W/m². `GapSplitNorm` is the same split as shares of $P_{in}$, adding up to 1.
+Where the sunlight goes for one band gap. `GapSplit` is in W/m². `GapSplitNorm` is the same split as shares of $P_{in}$, adding up to 1. Every field starts at 0.
 
 <h4><code>struct GapSplit { double Eg_eV; double lam_g_nm; double P_in; double through; double heat; double usable; };</code><br><code>struct GapSplitNorm { double Eg_eV; double lam_g_nm; double P_in; double through_norm; double heat_norm; double usable_norm; };</code></h4>
 
@@ -588,7 +588,7 @@ $$\Large a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i$$
 
 <br><br>
 
-Newton's method for several equations at once, with damping.
+Newton's method for several equations at once, with damping. It throws `std::runtime_error` if the Jacobian is singular or it hasn't converged after 100 steps.
 
 <h4><code>Eigen::VectorXd newton_system(const std::function&lt;Eigen::VectorXd(const Eigen::VectorXd&amp;)&gt;&amp; F, const std::function&lt;Eigen::MatrixXd(const Eigen::VectorXd&amp;)&gt;&amp; J, Eigen::VectorXd x0, double tol);</code></h4>
 
@@ -708,7 +708,7 @@ $$\Large \left(J^T J + \lambda I\right)\Delta\theta = J^T\mathbf{r}, \qquad \mat
 
 | Symbol | In code | Unit | Meaning |
 |---|---|---|---|
-| $\mathbf{a}, \mathbf{b}$ | `Vec3 a`, `Vec3 b` | none | vectors, x east, y north, z up |
+| $\mathbf{a}, \mathbf{b}$ | `Vec3 a`, `Vec3 b` | none | vectors, x east, y north, z up (each 0 unless you set it) |
 
 <br>
 

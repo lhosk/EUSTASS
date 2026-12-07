@@ -16,7 +16,7 @@ void bind_linalg(py::module_& m) {
     a (list of float): below the diagonal (a[0] is not used)
     b (list of float): the diagonal
     c (list of float): above the diagonal (c[-1] is not used)
-    d (list of float): right side; all four the same size, at least 1
+    d (list of float): right side; all four the same size, at least 1, all finite
 
 #### Returns
 
@@ -32,11 +32,12 @@ void bind_linalg(py::module_& m) {
 
     J(x) · Δx = −F(x),   x → x + Δx
 
-Halves Δx when |F| grows.
+Halves Δx when |F| grows. Raises RuntimeError if the Jacobian is singular or it
+hasn't converged after 100 steps.
 
 #### Parameters
 
-    F (function): residual, F(x) -> numpy array the same size as x
+    F (function): residual, F(x) -> numpy array the same size as x, finite at x0
     J (function): Jacobian (all partial derivatives of F), J(x) -> n × n numpy array
     x0 (numpy array): starting guess, at least 1 entry
     tol (float): stop when |F| is below this, > 0

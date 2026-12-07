@@ -31,6 +31,9 @@ TEST_CASE("thomas") {
     CHECK_THROWS_AS(eustass::thomas({0, 1, 1}, {2, 2, 2}, {1, 1, 0}, {1, 1}), std::invalid_argument); // d wrong size
     CHECK_THROWS_AS(eustass::thomas({0, 1}, {0, 2}, {1, 0}, {1, 1}), std::invalid_argument);          // zero pivot
     CHECK_THROWS_AS(eustass::thomas({0, 1}, {INFINITY, 2}, {1, 0}, {1, 1}), std::invalid_argument);   // infinite pivot
+    CHECK_THROWS_AS(eustass::thomas({0, 1}, {2, 2}, {1, 0}, {3, NAN}), std::invalid_argument);       // NaN in d
+    CHECK_THROWS_AS(eustass::thomas({0, 1}, {2, INFINITY}, {1, 0}, {3, 3}), std::invalid_argument);  // b infinite
+    CHECK_THROWS_AS(eustass::thomas({NAN, 1}, {2, 2}, {1, 0}, {3, 3}), std::invalid_argument);       // NaN in a
 }
 
 TEST_CASE("newton_system") {
@@ -79,6 +82,9 @@ TEST_CASE("newton_system") {
     CHECK_THROWS_AS(eustass::newton_system(F, J3, x0, 1e-12), std::invalid_argument);     // J wrong size
     auto Jzero = [](const Eigen::VectorXd&) { return Eigen::MatrixXd::Zero(2, 2); };
     CHECK_THROWS_AS(eustass::newton_system(F, Jzero, x0, 1e-12), std::runtime_error);     // J singular
+    auto F_nan = [](const Eigen::VectorXd& v) { Eigen::VectorXd r(1); r(0) = std::sqrt(v(0)); return r; };   // NaN for v < 0
+    auto J_one = [](const Eigen::VectorXd&) { return Eigen::MatrixXd::Identity(1, 1); };
+    CHECK_THROWS_AS(eustass::newton_system(F_nan, J_one, Eigen::VectorXd::Constant(1, -1.0), 1e-12), std::invalid_argument);  // F NaN at x0
 }
 
 TEST_CASE("sturm_count") {
