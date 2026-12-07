@@ -82,27 +82,25 @@ double total_photon_flux(const Spectrum& sp) {
     return trapz(sp.lam_nm, Phi);
 }
 
-namespace {
-
-double integrate_to_cutoff(const Spectrum& sp, double lam_g, bool photons) {
-    if (lam_g <= sp.lam_nm.front()) return 0.0;
+double integrate_to_cutoff(const Spectrum& sp, double lam_g_nm, bool photons) {
+    check_spectrum(sp);
+    if (!(lam_g_nm > 0) || !std::isfinite(lam_g_nm)) throw std::invalid_argument("lam_g_nm must be positive and finite");
+    if (lam_g_nm <= sp.lam_nm.front()) return 0.0;
 
     auto value = [photons](double P, double lam) { return photons ? photon_flux_per_nm(P, lam) : P; };
 
     std::vector<double> lam, y;
-    for (std::size_t i = 0; i < sp.lam_nm.size() && sp.lam_nm[i] < lam_g; i++) {
+    for (std::size_t i = 0; i < sp.lam_nm.size() && sp.lam_nm[i] < lam_g_nm; i++) {
         lam.push_back(sp.lam_nm[i]);
         y.push_back(value(sp.P_W_m2_nm[i], sp.lam_nm[i]));
     }
 
-    if (lam_g <= sp.lam_nm.back()) {
-        lam.push_back(lam_g);
-        y.push_back(value(interp(lam_g, sp.lam_nm, sp.P_W_m2_nm), lam_g));
+    if (lam_g_nm <= sp.lam_nm.back()) {
+        lam.push_back(lam_g_nm);
+        y.push_back(value(interp(lam_g_nm, sp.lam_nm, sp.P_W_m2_nm), lam_g_nm));
     }
 
     return trapz(lam, y);
-}
-
 }
 
 double photon_flux_above_gap(const Spectrum& sp, double Eg_eV) {

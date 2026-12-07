@@ -4,6 +4,26 @@
 #include "eustass/ode.hpp"
 
 void bind_ode(py::module_& m) {
+    m.def("check_step_inputs", &eustass::check_step_inputs, "t"_a, "y"_a, "h"_a, R"doc(Check the inputs of one time step.
+
+Raises ValueError naming the problem if t or y isn't finite, or h isn't
+positive and finite. euler_step and rk4_step run this first.
+
+#### Parameters
+
+    t (float): time now, finite
+    y (float): value now, finite
+    h (float): step size, > 0
+
+#### Returns
+
+    None: nothing comes back; it raises ValueError if something is wrong
+
+#### Examples
+
+    >>> eu.check_step_inputs(0.0, 1.0, 0.1)
+)doc");
+
     m.def("euler_step", &eustass::euler_step, "f"_a, "t"_a, "y"_a, "h"_a, R"doc(One Euler step for dy/dt = f(t, y).
 
     y_next = y + h · f(t, y)

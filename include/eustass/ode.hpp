@@ -4,6 +4,11 @@
 
 namespace eustass {
 
+// checks the inputs of one time step, and throws std::invalid_argument naming the problem if not:
+// t and y finite, h positive and finite. euler_step and rk4_step call it first.
+// t = time now, y = value now, h = step size
+void check_step_inputs(double t, double y, double h);
+
 // one Euler step for dy/dt = f(t, y), y_next = y + h f(t, y)
 // f = the slope dy/dt = f(t, y)
 // t = time now, y = value now (finite)

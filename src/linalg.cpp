@@ -67,8 +67,13 @@ Eigen::VectorXd newton_system(const std::function<Eigen::VectorXd(const Eigen::V
     throw std::runtime_error("newton_system didn't converge in 100 steps");
 }
 
-// how many eigenvalues are below x (Sturm sequence: count the negative pivots of T - xI)
-static int sturm_count(const std::vector<double>& diag, const std::vector<double>& off, double x) {
+int sturm_count(const std::vector<double>& diag, const std::vector<double>& off, double x) {
+    if (diag.empty()) throw std::invalid_argument("diag must have at least 1 entry");
+    if (off.size() != diag.size() - 1) throw std::invalid_argument("off must have diag.size() - 1 entries");
+    for (double v : diag) if (!std::isfinite(v)) throw std::invalid_argument("diag must be finite");
+    for (double v : off)  if (!std::isfinite(v)) throw std::invalid_argument("off must be finite");
+    if (!std::isfinite(x)) throw std::invalid_argument("x must be finite");
+
     int count = 0;
     double q = 1.0;
     for (std::size_t i = 0; i < diag.size(); i++) {

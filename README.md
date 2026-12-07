@@ -20,7 +20,7 @@ A C++20 library, usable from Python too, for designing flexible solar materials:
 |---|---|
 | `eustass/constants.hpp` | The physical constants every calculation uses, in SI units from CODATA 2022 |
 | `eustass/power.hpp` | Electrical power from any surface, based on its size, the sunlight on it, how efficient its cells are, and how much of the time it faces the sun |
-| `eustass/spectrum.hpp` | Converting between a photon's wavelength and its energy, counting photons and the current they can make, and loading the standard solar spectrum (ASTM G173) to total up its power and photons |
+| `eustass/spectrum.hpp` | Converting between a photon's wavelength and its energy, counting photons and the current they can make, loading the standard solar spectrum (ASTM G173) to total up its power and photons, and finding how much a band gap absorbs and where the rest of the power goes |
 | `eustass/numerics.hpp` | Numerical building blocks: areas under tables and functions, values between table rows, roots and peaks of functions, the Lambert W function, trig that keeps its precision at tiny angles, and how much faster code runs on more threads |
 | `eustass/linalg.hpp` | Linear algebra: fast solves for tridiagonal systems, Newton's method for several nonlinear equations at once, and the lowest eigenvalues of symmetric tridiagonal matrices |
 | `eustass/ode.hpp` | Stepping equations forward in time: Euler and Runge-Kutta steps, plus implicit diffusion steps that stay stable at any step size |
@@ -337,6 +337,11 @@ $$\Large P = A\,G\,\eta\,f$$
 | $\Phi_{total}$ | `total_photon_flux(...)` | m⁻² s⁻¹ | all the photons in a spectrum |
 | $\Phi$ | `photons_m2_s` | m⁻² s⁻¹ | photons absorbed |
 | $J$ | `photon_current_A_m2(...)` | A/m² | current density |
+| $E_g$ | `Eg_eV` | eV | band gap |
+| $\lambda_g$ | `lam_g_nm` | nm | cutoff wavelength, $hc/E_g$ |
+| $\Phi_\text{above}$ | `photon_flux_above_gap(...)` | m⁻² s⁻¹ | photons with enough energy to be absorbed |
+| $P_{abs}$ | `integrate_to_cutoff(..., false)` | W/m² | power absorbed, below the cutoff |
+| $P_{through}, P_{heat}, P_{usable}$ | `through`, `heat`, `usable` | W/m² | the three parts of `GapSplit` |
 
 <br>
 
@@ -392,6 +397,14 @@ The table is in `data/g173.csv`, and `data/make_g173.py` remakes it from `pvlib.
 
 <br><br>
 
+All the power in a spectrum. 1000.37 W/m² for global, 1347.93 for AM0, 900.14 for direct.
+
+<h4><code>double total_power_W_m2(const Spectrum&amp; sp);</code></h4>
+
+$$\Large P_{in} = \int P_\lambda\,d\lambda$$
+
+<br><br>
+
 All the photons in a spectrum. About 4.3056e21 photons m⁻² s⁻¹ for global.
 
 <h4><code>double total_photon_flux(const Spectrum&amp; sp);</code></h4>
@@ -400,19 +413,19 @@ $$\Large \Phi_{total} = \int \frac{P_\lambda\,\lambda}{hc}\,d\lambda$$
 
 <br><br>
 
+The power or photons in a spectrum from its start up to a cutoff wavelength `lam_g_nm`. `photons = false` adds up power (W/m²), `true` counts photons (m⁻² s⁻¹). A cutoff before the first row gives 0, one past the last row gives the whole spectrum. Up to 1000 nm in global sunlight: about 739.96 W/m² and 2.3756e21 photons m⁻² s⁻¹.
+
+<h4><code>double integrate_to_cutoff(const Spectrum&amp; sp, double lam_g_nm, bool photons);</code></h4>
+
+$$\Large P_{abs} = \int_0^{\lambda_g} P_\lambda\,d\lambda \qquad \Phi_\text{above} = \int_0^{\lambda_g} \frac{P_\lambda\,\lambda}{hc}\,d\lambda$$
+
+<br><br>
+
 Photons per second hitting each m² that have enough energy to be absorbed by a band gap of `Eg_eV`: everything shorter than the cutoff $\lambda_g = hc/E_g$. About 2.1865e21 photons m⁻² s⁻¹ for global sunlight and 1.34 eV.
 
 <h4><code>double photon_flux_above_gap(const Spectrum&amp; sp, double Eg_eV);</code></h4>
 
 $$\Large \Phi_\text{above} = \int_0^{\lambda_g} \frac{P_\lambda\,\lambda}{hc}\, d\lambda$$
-
-<br><br>
-
-All the power in a spectrum. 1000.37 W/m² for global, 1347.93 for AM0, 900.14 for direct.
-
-<h4><code>double total_power_W_m2(const Spectrum&amp; sp);</code></h4>
-
-$$\Large P_{in} = \int P_\lambda\,d\lambda$$
 
 <br><br>
 
@@ -543,6 +556,8 @@ $$\Large S = \frac{1}{(1 - p) + p/N}$$
 | $\mathbf{x}_0$ | `x0` | none | starting guess |
 | $H$ | `diag`, `off` | none | symmetric tridiagonal matrix |
 | $k$ | `k` | none | how many eigenvalues |
+| $x$ | `x` | none | value to count eigenvalues below |
+| $d_i, e_i$ | `diag`, `off` | none | diagonal and off-diagonal of $H$ |
 
 <br>
 
@@ -559,6 +574,14 @@ Newton's method for several equations at once, with damping.
 <h4><code>Eigen::VectorXd newton_system(const std::function&lt;Eigen::VectorXd(const Eigen::VectorXd&amp;)&gt;&amp; F, const std::function&lt;Eigen::MatrixXd(const Eigen::VectorXd&amp;)&gt;&amp; J, Eigen::VectorXd x0, double tol);</code></h4>
 
 $$\Large J\,\Delta\mathbf{x} = -\mathbf{F}(\mathbf{x}), \qquad \mathbf{x} \leftarrow \mathbf{x} + \Delta\mathbf{x}$$
+
+<br><br>
+
+How many eigenvalues of a symmetric tridiagonal matrix are below `x`. It runs down the rows of $H - xI$ and counts the negative $q$'s. An eigenvalue exactly at `x` can land either way.
+
+<h4><code>int sturm_count(const std::vector&lt;double&gt;&amp; diag, const std::vector&lt;double&gt;&amp; off, double x);</code></h4>
+
+$$\Large q_1 = d_1 - x, \qquad q_i = (d_i - x) - \frac{e_{i-1}^2}{q_{i-1}}, \qquad \text{count} = \#\{q_i < 0\}$$
 
 <br><br>
 
@@ -589,6 +612,12 @@ $$\Large H\boldsymbol{\psi} = E\boldsymbol{\psi}$$
 | $\Delta t$ | `dt` | s | time step |
 
 <br>
+
+Checks the inputs of one time step and throws `std::invalid_argument` naming the problem: `t` and `y` must be finite, `h` positive and finite. `euler_step` and `rk4_step` call it first.
+
+<h4><code>void check_step_inputs(double t, double y, double h);</code></h4>
+
+<br><br>
 
 One Euler step of dy/dt = f(t, y).
 

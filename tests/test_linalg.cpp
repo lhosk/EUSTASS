@@ -81,6 +81,34 @@ TEST_CASE("newton_system") {
     CHECK_THROWS_AS(eustass::newton_system(F, Jzero, x0, 1e-12), std::runtime_error);     // J singular
 }
 
+TEST_CASE("sturm_count") {
+    // [[2, 1], [1, 2]] has eigenvalues 1 and 3
+    CHECK(eustass::sturm_count({2, 2}, {1}, 0.0) == 0);
+    CHECK(eustass::sturm_count({2, 2}, {1}, 2.5) == 1);
+    CHECK(eustass::sturm_count({2, 2}, {1}, 4.0) == 2);
+
+    // particle in a box, 9 nodes, h = 0.1: eigenvalues 9.79, 38.2, 82.4, 138.2, ...
+    std::vector<double> d(9, 200.0), e(8, -100.0);
+    CHECK(eustass::sturm_count(d, e, 0.0) == 0);
+    CHECK(eustass::sturm_count(d, e, 10.0) == 1);
+    CHECK(eustass::sturm_count(d, e, 40.0) == 2);
+    CHECK(eustass::sturm_count(d, e, 83.0) == 3);
+    CHECK(eustass::sturm_count(d, e, 1000.0) == 9);  // above every one
+
+    // a 1 x 1 matrix is just its number
+    CHECK(eustass::sturm_count({5}, {}, 4.0) == 0);
+    CHECK(eustass::sturm_count({5}, {}, 6.0) == 1);
+
+    // bad input
+    CHECK_THROWS_AS(eustass::sturm_count({}, {}, 1.0), std::invalid_argument);            // empty
+    CHECK_THROWS_AS(eustass::sturm_count({2, 2}, {}, 1.0), std::invalid_argument);        // off too short
+    CHECK_THROWS_AS(eustass::sturm_count({2, 2}, {1, 1}, 1.0), std::invalid_argument);    // off too long
+    CHECK_THROWS_AS(eustass::sturm_count({2, NAN}, {1}, 1.0), std::invalid_argument);     // diag NaN
+    CHECK_THROWS_AS(eustass::sturm_count({2, 2}, {INFINITY}, 1.0), std::invalid_argument); // off infinite
+    CHECK_THROWS_AS(eustass::sturm_count({2, 2}, {1}, NAN), std::invalid_argument);       // x NaN
+    CHECK_THROWS_AS(eustass::sturm_count({2, 2}, {1}, INFINITY), std::invalid_argument);  // x infinite
+}
+
 TEST_CASE("lowest_eigenvalues") {
     // [[2, 1], [1, 2]] has eigenvalues 1 and 3
     std::vector<double> E2 = eustass::lowest_eigenvalues({2, 2}, {1}, 2);

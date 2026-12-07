@@ -273,3 +273,44 @@ TEST_CASE("power_split") {
     eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
     CHECK_THROWS_AS(eustass::power_split(mismatched, 1.34), std::invalid_argument);  // bad spectrum
 }
+
+TEST_CASE("integrate_to_cutoff") {
+    const std::string path = std::string(EUSTASS_DATA_DIR) + "/g173.csv";
+    const auto sp = eustass::load_g173(path);
+
+    // AM1.5G up to 1000 nm (a table row), power and photons
+    CHECK(rel_err(eustass::integrate_to_cutoff(sp, 1000.0, false), 739.96319773393941) < 1e-12);
+    CHECK(rel_err(eustass::integrate_to_cutoff(sp, 1000.0, true), 2.375561654930868e21) < 1e-12);
+
+    // the same numbers photon_flux_above_gap and power_split use at 1.34 eV
+    const double lam_g = eustass::wavelength_nm(1.34);
+    CHECK(rel_err(eustass::integrate_to_cutoff(sp, lam_g, true), eustass::photon_flux_above_gap(sp, 1.34)) < 1e-15);
+    CHECK(rel_err(eustass::integrate_to_cutoff(sp, lam_g, false), 701.19186542681859) < 1e-12);
+
+    // hand-worked: cutoff at 401.5 nm, between the rows. Power there is halfway from 3 to 1, so 2.
+    // power: (1+3)/2 * 1 + (3+2)/2 * 0.5 = 3.25
+    // photons, in units of 1e-9 / (h c): (400 + 1203)/2 * 1 + (1203 + 803)/2 * 0.5 = 1303
+    eustass::Spectrum small{{400, 401, 402}, {1, 3, 1}};
+    CHECK(rel_err(eustass::integrate_to_cutoff(small, 401.5, false), 3.25) < 1e-12);
+    CHECK(rel_err(eustass::integrate_to_cutoff(small, 401.5, true), 1303e-9 / (eustass::h * eustass::c)) < 1e-12);
+    CHECK(rel_err(eustass::integrate_to_cutoff(small, 401.0, false), 2.0) < 1e-12);  // right on a row: just the first slice
+
+    // the two ends: before the table gives 0, past it gives everything
+    CHECK(eustass::integrate_to_cutoff(small, 400.0, false) == 0.0);
+    CHECK(eustass::integrate_to_cutoff(small, 100.0, true) == 0.0);
+    CHECK(eustass::integrate_to_cutoff(small, 402.0, false) == eustass::total_power_W_m2(small));
+    CHECK(eustass::integrate_to_cutoff(sp, 5000.0, true) == eustass::total_photon_flux(sp));
+
+    // no light gives nothing
+    eustass::Spectrum dark{{400, 401, 402}, {0, 0, 0}};
+    CHECK(eustass::integrate_to_cutoff(dark, 401.5, false) == 0.0);
+    CHECK(eustass::integrate_to_cutoff(dark, 401.5, true) == 0.0);
+
+    // bad input
+    CHECK_THROWS_AS(eustass::integrate_to_cutoff(sp, 0.0, true), std::invalid_argument);       // lam_g_nm = 0
+    CHECK_THROWS_AS(eustass::integrate_to_cutoff(sp, -925.0, true), std::invalid_argument);    // lam_g_nm negative
+    CHECK_THROWS_AS(eustass::integrate_to_cutoff(sp, NAN, false), std::invalid_argument);      // lam_g_nm NaN
+    CHECK_THROWS_AS(eustass::integrate_to_cutoff(sp, INFINITY, false), std::invalid_argument); // lam_g_nm infinite
+    eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
+    CHECK_THROWS_AS(eustass::integrate_to_cutoff(mismatched, 401.5, true), std::invalid_argument);  // bad spectrum
+}

@@ -7,6 +7,19 @@
 #include "check.hpp"
 #include "eustass/ode.hpp"
 
+TEST_CASE("check_step_inputs") {
+    CHECK_NOTHROW(eustass::check_step_inputs(0.0, 1.0, 0.1));
+    CHECK_NOTHROW(eustass::check_step_inputs(-5.0, 0.0, 1e-9));  // negative time and zero value are fine
+    CHECK_THROWS_AS(eustass::check_step_inputs(NAN, 1.0, 0.1), std::invalid_argument);       // t NaN
+    CHECK_THROWS_AS(eustass::check_step_inputs(INFINITY, 1.0, 0.1), std::invalid_argument);  // t infinite
+    CHECK_THROWS_AS(eustass::check_step_inputs(0.0, NAN, 0.1), std::invalid_argument);       // y NaN
+    CHECK_THROWS_AS(eustass::check_step_inputs(0.0, -INFINITY, 0.1), std::invalid_argument); // y infinite
+    CHECK_THROWS_AS(eustass::check_step_inputs(0.0, 1.0, 0.0), std::invalid_argument);       // h = 0
+    CHECK_THROWS_AS(eustass::check_step_inputs(0.0, 1.0, -0.1), std::invalid_argument);      // h negative
+    CHECK_THROWS_AS(eustass::check_step_inputs(0.0, 1.0, NAN), std::invalid_argument);       // h NaN
+    CHECK_THROWS_AS(eustass::check_step_inputs(0.0, 1.0, INFINITY), std::invalid_argument);  // h infinite
+}
+
 TEST_CASE("euler_step and rk4_step") {
     // y' = y, y(0) = 1, step 0.1 to t = 1 (exact e)
     auto f = [](double, double y) { return y; };
