@@ -88,6 +88,9 @@ bad(eu.photon_flux_above_gap, sp, 0.0)
 s = eu.power_split(sp=sp, Eg_eV=1.34)
 close([s.through, s.heat, s.usable], [299.17879014662117, 231.75834188462039, 469.4335235421982])
 bad(eu.power_split, sp, 0.0)
+n = eu.normalize(s=s)
+close([n.through_norm, n.heat_norm, n.usable_norm], [0.29906793894821287, 0.23167247119196052, 0.46925958985982658])
+bad(eu.normalize, eu.GapSplit())
 close(eu.total_power_W_m2(sp=eu.load_g173(path=DATA, column=1)), 1347.93432, 1e-7)
 small = eu.Spectrum(lam_nm=[400.0, 401.0, 402.0], P_W_m2_nm=[1.0, 3.0, 1.0])
 close(eu.total_power_W_m2(small), 4.0)
@@ -159,7 +162,7 @@ names = {
     "kT_over_q": ["T"], "surface_power_W": ["area_m2", "G_W_m2", "eta", "f"],
     "photon_energy_eV": ["lambda_nm"], "wavelength_nm": ["E_eV"], "photon_flux_per_nm": ["P_W_m2_nm", "lambda_nm"],
     "photon_current_A_m2": ["photons_m2_s"], "load_g173": ["path", "column"], "total_power_W_m2": ["sp"],
-    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "integrate_to_cutoff": ["sp", "lam_g_nm", "photons"], "photon_flux_above_gap": ["sp", "Eg_eV"], "power_split": ["sp", "Eg_eV"], "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
+    "total_photon_flux": ["sp"], "check_spectrum": ["sp"], "integrate_to_cutoff": ["sp", "lam_g_nm", "photons"], "photon_flux_above_gap": ["sp", "Eg_eV"], "power_split": ["sp", "Eg_eV"], "normalize": ["s"], "one_minus_cos": ["x"], "trapz": ["x", "y"], "cumulative_trapz": ["x", "y"],
     "simpson": ["f", "a", "b", "N"], "interp": ["x", "xs", "ys"], "bisect": ["f", "a", "b", "tol"], "lambert_w": ["z"],
     "golden_max": ["f", "a", "b", "tol"], "amdahl_speedup": ["p", "N"], "thomas": ["a", "b", "c", "d"],
     "newton_system": ["F", "J", "x0", "tol"], "sturm_count": ["diag", "off", "x"], "lowest_eigenvalues": ["diag", "off", "k"],

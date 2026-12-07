@@ -342,6 +342,7 @@ $$\Large P = A\,G\,\eta\,f$$
 | $\Phi_\text{above}$ | `photon_flux_above_gap(...)` | m⁻² s⁻¹ | photons with enough energy to be absorbed |
 | $P_{abs}$ | `integrate_to_cutoff(..., false)` | W/m² | power absorbed, below the cutoff |
 | $P_{through}, P_{heat}, P_{usable}$ | `through`, `heat`, `usable` | W/m² | the three parts of `GapSplit` |
+| shares | `through_norm`, `heat_norm`, `usable_norm` | none | the three parts ÷ $P_{in}$, in `GapSplitNorm` |
 
 <br>
 
@@ -442,6 +443,14 @@ Where the sunlight goes for one band gap: what passes through, what's lost as he
 <h4><code>GapSplit power_split(const Spectrum&amp; sp, double Eg_eV);</code></h4>
 
 $$\Large P_{abs} = \int_0^{\lambda_g} P_\lambda\,d\lambda \qquad P_{usable} = E_g\,\Phi_\text{above} \qquad P_{heat} = P_{abs} - P_{usable} \qquad P_{through} = P_{in} - P_{abs}$$
+
+<br><br>
+
+The same split as shares of the power coming in, adding up to 1. It throws if $P_{in}$ isn't positive, a part is negative, or the parts don't add up to $P_{in}$. About 0.2991, 0.2317 and 0.4693 for global sunlight and 1.34 eV.
+
+<h4><code>GapSplitNorm normalize(const GapSplit&amp; s);</code></h4>
+
+$$\Large \text{share} = \frac{P_{part}}{P_{in}} \qquad \frac{P_{through}}{P_{in}} + \frac{P_{heat}}{P_{in}} + \frac{P_{usable}}{P_{in}} = 1$$
 
 <br><br>
 

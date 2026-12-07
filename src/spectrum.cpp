@@ -126,4 +126,18 @@ GapSplit power_split(const Spectrum& sp, double Eg_eV) {
     return GapSplit{Eg_eV, lam_g_nm, P_in, through, heat, usable};
 }
 
+GapSplitNorm normalize(const GapSplit& s) {
+    if (!(s.P_in > 0) || !std::isfinite(s.P_in)) throw std::invalid_argument("P_in must be positive and finite");
+    if (!(s.through >= 0) || !std::isfinite(s.through)) throw std::invalid_argument("through must be finite and not negative");
+    if (!(s.heat >= 0) || !std::isfinite(s.heat)) throw std::invalid_argument("heat must be finite and not negative");
+    if (!(s.usable >= 0) || !std::isfinite(s.usable)) throw std::invalid_argument("usable must be finite and not negative");
+    if (std::abs(s.through + s.heat + s.usable - s.P_in) > 1e-9 * s.P_in)
+        throw std::invalid_argument("through + heat + usable must add up to P_in");
+
+    double through_norm = s.through / s.P_in;
+    double heat_norm = s.heat / s.P_in;
+    double usable_norm = s.usable / s.P_in;
+    return GapSplitNorm{s.Eg_eV, s.lam_g_nm, s.P_in, through_norm, heat_norm, usable_norm};
+}
+
 }
