@@ -34,7 +34,7 @@ TEST_CASE("levenberg_marquardt") {
     CHECK(rel_err(th[1], 0.5) < 1e-8);
 
     // straight line through exact points: y = 3 x - 1
-    eustass::Model line = [](double x, const std::vector<double>& th) { return th[0] * x + th[1]; };
+    eustass::Model line = [](double xi, const std::vector<double>& p) { return p[0] * xi + p[1]; };
     std::vector<double> th2 = eustass::levenberg_marquardt(line, {0, 1, 2}, {-1, 2, 5}, {0.0, 0.0});
     CHECK(rel_err(th2[0], 3.0) < 1e-8);
     CHECK(rel_err(th2[1], -1.0) < 1e-8);

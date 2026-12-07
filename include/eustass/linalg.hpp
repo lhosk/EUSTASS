@@ -26,8 +26,8 @@ Eigen::VectorXd newton_system(const std::function<Eigen::VectorXd(const Eigen::V
                               Eigen::VectorXd x0, double tol);
 
 // how many eigenvalues of a symmetric tridiagonal matrix are below x (Sturm count)
-// runs down the rows of T - xI: q_1 = d_1 - x, q_i = (d_i - x) - e_(i-1)^2 / q_(i-1)
-// and counts the negative q's, which equals the number of eigenvalues below x
+// runs down the rows of T - xI: q_1 = alpha_1 - x, q_i = (alpha_i - x) - beta_(i-1)^2 / q_(i-1)
+// (alpha = diag, beta = off) and counts the negative q's, which equals the number of eigenvalues below x
 // diag = the diagonal, at least 1 entry
 // off = the off-diagonal, size diag.size() - 1
 // x = the value to count below, finite

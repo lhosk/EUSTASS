@@ -55,7 +55,7 @@ Halves Δx when |F| grows.
 
     m.def("sturm_count", &eustass::sturm_count, "diag"_a, "off"_a, "x"_a, R"doc(How many eigenvalues of a symmetric tridiagonal matrix are below x (Sturm count).
 
-    q_1 = d_1 − x,   q_i = (d_i − x) − e_{i−1}² / q_{i−1}
+    q_1 = α_1 − x,   q_i = (α_i − x) − β_{i−1}² / q_{i−1}   (α = diag, β = off)
 
     count = how many q_i are negative
 

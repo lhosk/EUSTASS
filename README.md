@@ -225,7 +225,17 @@ Python is only needed for this module, both to build it and to use it. The C++ l
    print(eu.surface_power_W(10.0, 1000.0, 0.20, 0.455))    # 910.0
    ```
 
-   Arrays come back as numpy arrays. Bad input raises `ValueError`.
+   Arrays come back as numpy arrays. Bad input raises `ValueError`. A few functions work a little differently in Python:
+   - `mc_pi(N, seed=42)` takes a seed instead of a random generator.
+   - `implicit_diffusion_step` gives back the new `c` instead of changing your list.
+   - `photon_flux_per_nm` also takes whole numpy arrays.
+
+3. Optional: to see each function's notes (inputs, units, an example) when you hover it in VS Code, write a hints file next to the module. Run this again after each rebuild:
+
+   ```bash
+   pip install pybind11-stubgen
+   PYTHONPATH=build/python python -m pybind11_stubgen eustass -o build/python --numpy-array-remove-parameters --ignore-unresolved-names "m|n"
+   ```
 
 <br>
 
@@ -245,7 +255,7 @@ Python is only needed for this module, both to build it and to use it. The C++ l
      "python.analysis.extraPaths": ["${workspaceFolder}/build/python"]
    }
    ```
-   On macOS and Linux the Python path is `${workspaceFolder}/.venv/bin/python`. The first part builds the module with your `.venv`'s Python. The second lets VS Code find `import eustass`.
+   On macOS and Linux the Python path is `${workspaceFolder}/.venv/bin/python`. The first part builds the module with your `.venv`'s Python. The second lets VS Code find `import eustass`, and its hover notes if you made the hints file.
 6. **Ctrl+Shift+P → Python: Select Interpreter** and pick `.venv`.
 
 <br>
@@ -564,9 +574,9 @@ $$\Large S = \frac{1}{(1 - p) + p/N}$$
 | $J$ | `J` | none | Jacobian, all partial derivatives of $\mathbf{F}$ |
 | $\mathbf{x}_0$ | `x0` | none | starting guess |
 | $H$ | `diag`, `off` | none | symmetric tridiagonal matrix |
+| $\alpha_i, \beta_i$ | `diag`, `off` | none | the diagonal and off-diagonal of $H$ |
 | $k$ | `k` | none | how many eigenvalues |
 | $x$ | `x` | none | value to count eigenvalues below |
-| $d_i, e_i$ | `diag`, `off` | none | diagonal and off-diagonal of $H$ |
 
 <br>
 
@@ -590,11 +600,11 @@ How many eigenvalues of a symmetric tridiagonal matrix are below `x`. It runs do
 
 <h4><code>int sturm_count(const std::vector&lt;double&gt;&amp; diag, const std::vector&lt;double&gt;&amp; off, double x);</code></h4>
 
-$$\Large q_1 = d_1 - x, \qquad q_i = (d_i - x) - \frac{e_{i-1}^2}{q_{i-1}}, \qquad \text{count} = \#\{q_i < 0\}$$
+$$\Large q_1 = \alpha_1 - x, \qquad q_i = (\alpha_i - x) - \frac{\beta_{i-1}^2}{q_{i-1}}, \qquad \text{count} = \#\{q_i < 0\}$$
 
 <br><br>
 
-The lowest k eigenvalues of a symmetric tridiagonal matrix.
+The lowest k eigenvalues of a symmetric tridiagonal matrix. It bisects with `sturm_count` until each one is pinned down.
 
 <h4><code>std::vector&lt;double&gt; lowest_eigenvalues(const std::vector&lt;double&gt;&amp; diag, const std::vector&lt;double&gt;&amp; off, int k);</code></h4>
 
