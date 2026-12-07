@@ -424,6 +424,14 @@ $$\Large P_{in} = P_{through} + P_{heat} + P_{usable}$$
 
 <br><br>
 
+Where the sunlight goes for one band gap: what passes through, what's lost as heat, and what the cell can use. About 299.18, 231.76 and 469.43 W/m² for global sunlight and 1.34 eV.
+
+<h4><code>GapSplit power_split(const Spectrum&amp; sp, double Eg_eV);</code></h4>
+
+$$\Large P_{abs} = \int_0^{\lambda_g} P_\lambda\,d\lambda \qquad P_{usable} = E_g\,\Phi_\text{above} \qquad P_{heat} = P_{abs} - P_{usable} \qquad P_{through} = P_{in} - P_{abs}$$
+
+<br><br>
+
 </details>
 
 <details>
