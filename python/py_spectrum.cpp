@@ -293,4 +293,30 @@ Only photons shorter than the cutoff λ_g can be absorbed.
         .def_readwrite("through_norm", &eustass::GapSplitNorm::through_norm, "share that passes through, below the gap (0 to 1)")
         .def_readwrite("heat_norm", &eustass::GapSplitNorm::heat_norm, "share absorbed, lost as heat (0 to 1)")
         .def_readwrite("usable_norm", &eustass::GapSplitNorm::usable_norm, "share absorbed, E_g kept per photon (0 to 1)");
+
+    m.def("normalize", &eustass::normalize, "s"_a, R"doc(The same split as shares of the power coming in.
+
+    through_norm = P_through / P_in
+
+    heat_norm = P_heat / P_in
+
+    usable_norm = P_usable / P_in
+
+The three shares add up to 1. Raises ValueError if P_in isn't positive, a
+part is negative, or the parts don't add up to P_in.
+
+#### Parameters
+
+    s (GapSplit): a split in W/m², usually from power_split
+
+#### Returns
+
+    GapSplitNorm: Eg_eV, lam_g_nm and P_in copied over, plus through_norm, heat_norm and usable_norm (0 to 1)
+
+#### Examples
+
+    >>> n = eu.normalize(eu.power_split(sp, 1.34))
+    >>> round(n.through_norm, 4), round(n.heat_norm, 4), round(n.usable_norm, 4)
+    (0.2991, 0.2317, 0.4693)
+)doc");
 }

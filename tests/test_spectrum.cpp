@@ -314,3 +314,54 @@ TEST_CASE("integrate_to_cutoff") {
     eustass::Spectrum mismatched{{400, 401, 402}, {1, 2}};
     CHECK_THROWS_AS(eustass::integrate_to_cutoff(mismatched, 401.5, true), std::invalid_argument);  // bad spectrum
 }
+
+TEST_CASE("normalize") {
+    const std::string path = std::string(EUSTASS_DATA_DIR) + "/g173.csv";
+    const auto sp = eustass::load_g173(path);
+
+    // AM1.5G at 1.34 eV, every field
+    auto s = eustass::power_split(sp, 1.34);
+    auto n = eustass::normalize(s);
+    CHECK(n.Eg_eV == s.Eg_eV);
+    CHECK(n.lam_g_nm == s.lam_g_nm);
+    CHECK(n.P_in == s.P_in);
+    CHECK(rel_err(n.through_norm, 0.29906793894821287) < 1e-12);
+    CHECK(rel_err(n.heat_norm, 0.23167247119196052) < 1e-12);
+    CHECK(rel_err(n.usable_norm, 0.46925958985982658) < 1e-12);
+    CHECK(std::abs(n.through_norm + n.heat_norm + n.usable_norm - 1.0) < 1e-15);  // the shares add up to 1
+
+    // hand-made split: 1 + 1 + 2 = 4, so 0.25, 0.25 and 0.5
+    eustass::GapSplit h{1.5, 826.6, 4.0, 1.0, 1.0, 2.0};
+    auto hn = eustass::normalize(h);
+    CHECK(hn.Eg_eV == 1.5);
+    CHECK(hn.lam_g_nm == 826.6);
+    CHECK(hn.P_in == 4.0);
+    CHECK(hn.through_norm == 0.25);
+    CHECK(hn.heat_norm == 0.25);
+    CHECK(hn.usable_norm == 0.5);
+
+    // zeros are fine: a tiny gap lets nothing through, a huge one absorbs nothing
+    auto tiny = eustass::normalize(eustass::power_split(sp, 0.2));
+    CHECK(tiny.through_norm == 0.0);
+    CHECK(std::abs(tiny.heat_norm + tiny.usable_norm - 1.0) < 1e-15);
+    auto huge = eustass::normalize(eustass::power_split(sp, 5.0));
+    CHECK(huge.through_norm == 1.0);
+    CHECK(huge.heat_norm == 0.0);
+    CHECK(huge.usable_norm == 0.0);
+
+    // rounding-size differences in the sum still pass
+    CHECK_NOTHROW(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, 1.0, 1.0, 2.0 + 1e-12}));
+
+    // bad input
+    CHECK_THROWS_AS(eustass::normalize(eustass::power_split(eustass::Spectrum{{400, 401}, {0, 0}}, 3.0)), std::invalid_argument);  // dark: P_in = 0
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, -4.0, 1.0, 1.0, 2.0}), std::invalid_argument);       // P_in negative
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, NAN, 1.0, 1.0, 2.0}), std::invalid_argument);        // P_in NaN
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, INFINITY, 1.0, 1.0, 2.0}), std::invalid_argument);   // P_in infinite
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, -1.0, 3.0, 2.0}), std::invalid_argument);       // through negative
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, NAN, 1.0, 2.0}), std::invalid_argument);        // through NaN
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, 3.0, -1.0, 2.0}), std::invalid_argument);       // heat negative
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, 1.0, INFINITY, 2.0}), std::invalid_argument);   // heat infinite
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, 3.0, 2.0, -1.0}), std::invalid_argument);       // usable negative
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, 1.0, 1.0, NAN}), std::invalid_argument);        // usable NaN
+    CHECK_THROWS_AS(eustass::normalize(eustass::GapSplit{1.5, 826.6, 4.0, 1.0, 1.0, 1.0}), std::invalid_argument);        // parts add to 3, not 4
+}

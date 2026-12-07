@@ -101,4 +101,11 @@ double photon_flux_above_gap(const Spectrum& sp, double Eg_eV);
 // returns a GapSplit with Eg_eV, lam_g_nm, P_in, through, heat, usable (W/m^2)
 GapSplit power_split(const Spectrum& sp, double Eg_eV);
 
+// the same split as shares of the power coming in
+// through_norm = through / P_in, heat_norm = heat / P_in, usable_norm = usable / P_in
+// so through_norm + heat_norm + usable_norm = 1
+// s = a split in W/m^2, from power_split; P_in > 0 and finite
+// returns a GapSplitNorm with Eg_eV, lam_g_nm and P_in copied over, and the three shares (0 to 1)
+GapSplitNorm normalize(const GapSplit& s);
+
 }
