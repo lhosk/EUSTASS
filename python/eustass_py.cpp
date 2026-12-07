@@ -10,28 +10,28 @@ PYBIND11_MODULE(eustass, m) {
 
 
 #### Constants
-    physical constants in SI units (h, c, q, kB, ...) and the thermal voltage
+    The physical constants every calculation uses, in SI units from CODATA 2022
 
 #### Power
-    power from any surface covered in solar cells
+    Electrical power from any surface, based on its size, the sunlight on it, how efficient its cells are, and how much of the time it faces the sun
 
 #### Spectrum
-    sunlight tables, photon counts, and where the power goes for a band gap
+    Converting between a photon's wavelength and its energy, counting photons and the current they can make, and loading the standard solar spectrum (ASTM G173) to total up its power and photons
 
 #### Numerics
-    integrals, table lookups, roots and peaks
+    Numerical building blocks: areas under tables and functions, values between table rows, roots and peaks of functions, the Lambert W function, trig that keeps its precision at tiny angles, and how much faster code runs on more threads
 
 #### Linear algebra
-    tridiagonal solves, Newton's method for systems, eigenvalues
+    Linear algebra: fast solves for tridiagonal systems, Newton's method for several nonlinear equations at once, and the lowest eigenvalues of symmetric tridiagonal matrices
 
 #### ODEs
-    Euler and Runge-Kutta steps, implicit diffusion
+    Stepping equations forward in time: Euler and Runge-Kutta steps, plus implicit diffusion steps that stay stable at any step size
 
 #### Statistics
-    Monte Carlo and least-squares fitting
+    Monte Carlo sampling and fitting a model's parameters to data (least squares)
 
 #### Vectors
-    3D vectors: x east, y north, z up
+    A small 3D vector with dot products, cross products and lengths, for directions and surface geometry
 )doc";
 
     // one per library header; inside each file a class comes before the functions that use it
