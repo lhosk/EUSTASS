@@ -85,6 +85,8 @@ close(eu.integrate_to_cutoff(sp, 1000.0, True), 2.375561654930868e21)
 bad(eu.integrate_to_cutoff, sp, 0.0, True)
 close(eu.photon_flux_above_gap(sp=sp, Eg_eV=1.34), 2.1865474604811344e21)
 bad(eu.photon_flux_above_gap, sp, 0.0)
+ok(isinstance(eu.photon_flux_per_nm(1.0, 500.0), float), "photon_flux_per_nm gives a plain number for plain numbers")
+bad(eu.photon_flux_per_nm, np.array([1.0, 2.0]), np.array([500.0, 600.0, 700.0]))   # shapes that don't fit together
 s = eu.power_split(sp=sp, Eg_eV=1.34)
 close([s.through, s.heat, s.usable], [299.17879014662117, 231.75834188462039, 469.4335235421982])
 bad(eu.power_split, sp, 0.0)
@@ -153,6 +155,7 @@ th = eu.levenberg_marquardt(model=lambda x, th: th[0] * math.exp(th[1] * x), x=[
                             y=[2.0 * math.exp(0.5 * x) for x in range(5)], theta0=[1.0, 0.1])
 close(th, [2.0, 0.5], 1e-8)
 bad(eu.mc_pi, 0)
+bad(eu.mc_pi, -(2**40))   # past 32 bits: still a ValueError, not a TypeError, on Windows too
 bad(eu.levenberg_marquardt, lambda x, th: float("nan"), [0.0, 1.0], [1.0, 2.0], [1.0])
 
 # vectors

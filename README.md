@@ -263,7 +263,7 @@ Python is only needed for this module, both to build it and to use it. The C++ l
 ## How the code is written
 
 - **SI units inside.** Any other unit is written into the name: `lambda_nm`, `E_eV`, `G_W_m2`.
-- **Bad input throws** `std::invalid_argument` with a message naming the problem. NaN and infinity count as bad input, including from a function you pass in. The one other error is `std::runtime_error`, when `newton_system` can't solve its system.
+- **Bad input throws** `std::invalid_argument` with a message naming the problem. NaN and infinity count as bad input, including from a function you pass in. The one other error is `std::runtime_error`, when `newton_system` can't solve its system. A result too big for a double, from inputs like 1e300, comes back as infinity. The vector functions (`dot`, `cross`, `norm`) don't check their inputs so they stay fast: NaN in gives NaN out.
 - **No hidden state.** Plain functions, no globals, same input gives the same answer.
 - **Every function points to its equation** in the comment above it.
 
@@ -685,7 +685,7 @@ $$\Large \frac{c_i^{n+1} - c_i^n}{\Delta t} = D\,\frac{c_{i-1}^{n+1} - 2c_i^{n+1
 
 Estimates π with random darts, the basic Monte Carlo check.
 
-<h4><code>double mc_pi(long N, std::mt19937_64&amp; rng);</code></h4>
+<h4><code>double mc_pi(long long N, std::mt19937_64&amp; rng);</code></h4>
 
 $$\Large \pi \approx 4\,\frac{\#\{x^2 + y^2 < 1\}}{N}$$
 

@@ -6,7 +6,8 @@
 void bind_vec3(py::module_& m) {
     py::class_<eustass::Vec3>(m, "Vec3", R"doc(A 3D vector: x east, y north, z up.
 
-Supports a + b, a - b and s * a.
+Supports a + b, a - b and s * a. The vector functions don't check their inputs, so they
+stay fast: NaN in gives NaN out.
 
 #### Attributes
 

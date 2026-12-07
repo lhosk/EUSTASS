@@ -6,11 +6,11 @@
 
 namespace eustass {
 
-double mc_pi(long N, std::mt19937_64& rng) {
+double mc_pi(long long N, std::mt19937_64& rng) {
     if (N <= 0) throw std::invalid_argument("N must be positive");
     std::uniform_real_distribution<double> u(0.0, 1.0);
-    long inside = 0;
-    for (long i = 0; i < N; i++) {
+    long long inside = 0;
+    for (long long i = 0; i < N; i++) {
         double x = u(rng), y = u(rng);
         if (x * x + y * y < 1.0) inside++;
     }

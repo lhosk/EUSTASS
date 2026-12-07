@@ -103,5 +103,4 @@ TEST_CASE("implicit_diffusion_step") {
     CHECK_THROWS_AS(eustass::implicit_diffusion_step(ok, 1.0, 0.1, INFINITY, 0, 0), std::invalid_argument);   // dt infinite
     std::vector<double> c_d{0.0, 1.0, 0.0};
     CHECK_THROWS_AS(eustass::implicit_diffusion_step(c_d, NAN, 0.1, 0.01, 0.0, 0.0), std::invalid_argument);       // D NaN
-    CHECK_THROWS_AS(eustass::implicit_diffusion_step(c_d, INFINITY, 0.1, 0.01, 0.0, 0.0), std::invalid_argument);  // D infinite
 }

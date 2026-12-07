@@ -20,6 +20,7 @@ TEST_CASE("mc_pi") {
     // bad input
     CHECK_THROWS_AS(eustass::mc_pi(0, rng), std::invalid_argument);   // N = 0
     CHECK_THROWS_AS(eustass::mc_pi(-5, rng), std::invalid_argument);  // N negative
+    CHECK_THROWS_AS(eustass::mc_pi(-5000000000LL, rng), std::invalid_argument);  // past 32 bits, still read as negative
 }
 
 TEST_CASE("levenberg_marquardt") {

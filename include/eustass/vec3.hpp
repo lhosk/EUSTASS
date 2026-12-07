@@ -8,6 +8,7 @@ struct Vec3 {
 };
 
 // add, subtract and scale vectors
+// none of these check their inputs, so they stay fast: NaN in gives NaN out
 Vec3 operator+(const Vec3& a, const Vec3& b);
 Vec3 operator-(const Vec3& a, const Vec3& b);
 Vec3 operator*(double s, const Vec3& a);

@@ -34,6 +34,7 @@ TEST_CASE("thomas") {
     CHECK_THROWS_AS(eustass::thomas({0, 1}, {2, 2}, {1, 0}, {3, NAN}), std::invalid_argument);       // NaN in d
     CHECK_THROWS_AS(eustass::thomas({0, 1}, {2, INFINITY}, {1, 0}, {3, 3}), std::invalid_argument);  // b infinite
     CHECK_THROWS_AS(eustass::thomas({NAN, 1}, {2, 2}, {1, 0}, {3, 3}), std::invalid_argument);       // NaN in a
+    CHECK_THROWS_AS(eustass::thomas({0, 1, 1}, {1e-300, 1, 1}, {1e-10, 0.5, 0}, {1e10, 1, 1}), std::invalid_argument);  // finite, but the answer overflows
 }
 
 TEST_CASE("newton_system") {

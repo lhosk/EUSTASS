@@ -29,6 +29,7 @@ std::vector<double> thomas(const std::vector<double>& a, const std::vector<doubl
     // back substitution: x_i = d'_i - c'_i x_(i+1)
     x[n-1] = dp[n-1];
     for (std::size_t i = n - 1; i-- > 0;) x[i] = dp[i] - cp[i] * x[i+1];
+    for (double v : x) if (!std::isfinite(v)) throw std::invalid_argument("the answer overflowed: the system is too badly scaled to solve this way");
     return x;
 }
 

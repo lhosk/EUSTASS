@@ -36,6 +36,8 @@ TEST_CASE("photon_flux_per_nm and photon_current_A_m2") {
     CHECK_THROWS_AS(eustass::photon_flux_per_nm(1.0, -5.0), std::invalid_argument);
     CHECK_THROWS_AS(eustass::photon_flux_per_nm(INFINITY, 500.0), std::invalid_argument);
     CHECK_THROWS_AS(eustass::photon_flux_per_nm(1.0, INFINITY), std::invalid_argument);
+    CHECK_THROWS_AS(eustass::photon_flux_per_nm(NAN, 500.0), std::invalid_argument);   // P NaN
+    CHECK_THROWS_AS(eustass::photon_flux_per_nm(1.0, NAN), std::invalid_argument);     // lambda NaN
 
     CHECK(rel_err(eustass::photon_current_A_m2(4.3055712927811e21), 689.82857213150) < 1e-10);
     CHECK(eustass::photon_current_A_m2(0.0) == 0.0);

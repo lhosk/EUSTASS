@@ -157,6 +157,11 @@ TEST_CASE("interp") {
     CHECK_THROWS_AS(eustass::interp(1.0, {1}, {10}), std::invalid_argument);               // 1 point
     CHECK_THROWS_AS(eustass::interp(1.5, {1, 4, 2}, {10, 0, 20}), std::invalid_argument);  // out of order
     CHECK_THROWS_AS(eustass::interp(1.5, {1, 2, 2}, {10, 20, 30}), std::invalid_argument); // repeated x
+    // exactly on a table point gives that point's value back, with no rounding, at both ends too
+    CHECK(eustass::interp(2.0, {1, 2}, {10, 0.001}) == 0.001);
+    CHECK(eustass::interp(1.0, {1, 2}, {10, 0.001}) == 10.0);
+    CHECK(eustass::interp(2.0, {1, 2, 4}, {10, 0.001, 7}) == 0.001);
+
     CHECK_THROWS_AS(eustass::interp(1.5, {1, 2, 4}, {10, NAN, 0}), std::invalid_argument);       // NaN in ys
     CHECK_THROWS_AS(eustass::interp(1.5, {1, 2, INFINITY}, {10, 20, 0}), std::invalid_argument); // xs infinite
 }

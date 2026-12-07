@@ -64,9 +64,11 @@ double interp(double x, const std::vector<double>& xs, const std::vector<double>
     // written as !(a && b) so a NaN x also throws
     if (!(x >= xs.front() && x <= xs.back())) throw std::invalid_argument("x is outside the table");
 
+    // exactly on the last point: give its value back as is (the line through the last pair would round it)
+    if (x == xs.back()) return ys.back();
+
     // find the two points around x
     std::size_t i = std::upper_bound(xs.begin(), xs.end(), x) - xs.begin() - 1;
-    if (i == xs.size() - 1) i--;             // x is exactly the last point: use the last pair
 
     // straight line between (xs[i], ys[i]) and (xs[i+1], ys[i+1])
     return ys[i] + (ys[i+1] - ys[i]) * (x - xs[i]) / (xs[i+1] - xs[i]);

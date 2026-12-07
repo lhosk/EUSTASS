@@ -40,7 +40,14 @@ void bind_spectrum(py::module_& m) {
     925.26
 )doc");
 
-    m.def("photon_flux_per_nm", py::vectorize(&eustass::photon_flux_per_nm), "P_W_m2_nm"_a, "lambda_nm"_a, R"doc(Photons per second per m² per nm, from power per nm.
+    // vectorize lets it take single numbers or whole arrays; np.broadcast first, so mismatched
+    // shapes raise ValueError like numpy does (vectorize alone raises RuntimeError)
+    m.def("photon_flux_per_nm", [](py::array_t<double, py::array::forcecast> P_W_m2_nm,
+                                   py::array_t<double, py::array::forcecast> lambda_nm) -> py::object {
+              static auto flux = py::vectorize(&eustass::photon_flux_per_nm);
+              py::module_::import("numpy").attr("broadcast")(P_W_m2_nm, lambda_nm);
+              return flux(P_W_m2_nm, lambda_nm); },
+          "P_W_m2_nm"_a, "lambda_nm"_a, R"doc(Photons per second per m² per nm, from power per nm.
 
     Φ_λ = P_λ · λ / (hc)
 

@@ -9,7 +9,7 @@ namespace eustass {
 // N = number of darts (> 0); the error is about 1.64 / sqrt(N)
 // rng = seeded generator (same seed, same answer)
 // returns the estimate of pi
-double mc_pi(long N, std::mt19937_64& rng);
+double mc_pi(long long N, std::mt19937_64& rng);
 
 // A model to fit: y = model(x, theta)
 using Model = std::function<double(double, const std::vector<double>&)>;

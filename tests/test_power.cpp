@@ -17,6 +17,8 @@ TEST_CASE("surface_power_W") {
     CHECK_THROWS_AS(eustass::surface_power_W(10, -100, 0.4, 0.2), std::invalid_argument);
     CHECK_THROWS_AS(eustass::surface_power_W(10, 1000, 400, 0.2), std::invalid_argument);
     CHECK_THROWS_AS(eustass::surface_power_W(10, 1000, 0.4, 200), std::invalid_argument);
+    CHECK_THROWS_AS(eustass::surface_power_W(10, 1000, -0.1, 0.2), std::invalid_argument);  // eta negative
+    CHECK_THROWS_AS(eustass::surface_power_W(10, 1000, 0.4, -0.2), std::invalid_argument);  // f negative
     CHECK_THROWS_AS(eustass::surface_power_W(NAN, 1000, 0.4, 0.2), std::invalid_argument);  // area NaN
     CHECK_THROWS_AS(eustass::surface_power_W(10, NAN, 0.4, 0.2), std::invalid_argument);    // G NaN
     CHECK_THROWS_AS(eustass::surface_power_W(10, 1000, NAN, 0.2), std::invalid_argument);   // eta NaN

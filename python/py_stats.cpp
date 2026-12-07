@@ -5,7 +5,7 @@
 #include <random>
 
 void bind_stats(py::module_& m) {
-    m.def("mc_pi", [](long N, unsigned long long seed) { std::mt19937_64 rng(seed); return eustass::mc_pi(N, rng); },
+    m.def("mc_pi", [](long long N, unsigned long long seed) { std::mt19937_64 rng(seed); return eustass::mc_pi(N, rng); },
           "N"_a, "seed"_a = 42, R"doc(Estimate π by throwing random darts at a square.
 
     π ≈ 4 · (darts inside the quarter circle) / N
